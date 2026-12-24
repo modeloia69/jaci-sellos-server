@@ -1,0 +1,1 @@
+{"description":"Puente sin estado entre Tarjeta de sellos JaCi y Google Wallet","engines":{"node":">=18"},"name":"jaci-wallet-server","private":true,"scripts":{"start":"node server.js","test":"node test/local-test.js"},"version":"1.0.0"}
