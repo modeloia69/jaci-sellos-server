@@ -1,18 +1,21 @@
 'use strict';
 /*
- * JaCi Sellos - puente con Google Wallet.
- * Sin estado y sin dependencias: solo la libreria estandar de Node.js.
- * El Space «Tarjeta de sellos JaCi» es el sistema de registro (clientes,
- * sellos, panel). Este servidor solo crea/actualiza el objeto de fidelidad
- * en Google Wallet y genera el enlace «Guardar en Google Wallet».
+ * JaCi Sellos - app completa con dos interfaces separadas:
+ * - Cliente en `/` y panel del equipo en `/panel` (lib/app.js), con
+ *   clientes/sellos en Postgres de Neon (DATABASE_URL; sin ella, memoria
+ *   temporal solo para pruebas locales).
+ * - Puente con Google Wallet: crea/actualiza el objeto de fidelidad y
+ *   genera el enlace «Guardar en Google Wallet». Los endpoints
+ *   /wallet/* con secreto se mantienen por compatibilidad.
  *
  * Seguridad:
  * - La llave de la cuenta de servicio se lee de un archivo secreto de
  *   Render (/etc/secrets/google-wallet-key.json) o de la variable
  *   GOOGLE_WALLET_KEY_JSON. Nunca se imprime ni se devuelve.
  * - Los endpoints /wallet/* exigen la cabecera x-jaci-secret igual a
- *   JACI_SHARED_SECRET. Ese secreto solo debe vivir en el servidor del
- *   Space (nunca en el navegador del cliente).
+ *   JACI_SHARED_SECRET. Ese secreto nunca llega al navegador.
+ * - Unica dependencia npm: `pg` (driver de Postgres), cargada solo si
+ *   hay DATABASE_URL.
  */
 const http = require('node:http');
 const fs = require('node:fs');
@@ -288,6 +291,10 @@ function validateCardInput(input) {
   }
 }
 
+// ---------- App JaCi Sellos (cliente `/` + panel `/panel`) ----------
+const { createApp } = require('./lib/app');
+const app = createApp({ upsertObject, addMessage, saveUrlFor });
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
@@ -298,6 +305,8 @@ const server = http.createServer(async (req, res) => {
         classId: CLASS_ID,
         keyConfigured: Boolean(loadServiceAccount()),
         secretConfigured: Boolean(SHARED_SECRET),
+        db: app.store.kind,
+        setupConfigured: Boolean(process.env.JACI_SETUP_CODE),
       });
     }
 
@@ -353,7 +362,8 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 404, { ok: false, error: 'Ruta no encontrada', code: 'not_found' });
     }
 
-    return sendJson(res, 404, { ok: false, error: 'Ruta no encontrada', code: 'not_found' });
+    // Todo lo demás es la app: cliente `/`, panel `/panel` y su API.
+    return await app.handle(req, res, url);
   } catch (err) {
     const status = err.status || 500;
     if (status >= 500) console.error(`Error ${err.code || 'internal'}: ${err.message}`);

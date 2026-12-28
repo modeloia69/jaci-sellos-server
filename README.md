@@ -1,84 +1,94 @@
-# Servidor puente JaCi Sellos ↔ Google Wallet
+# JaCi Sellos — app completa en Render (dos interfaces)
 
-Servidor sin estado y sin dependencias (solo Node.js estándar) que conecta
-el Space **Tarjeta de sellos JaCi** con Google Wallet. El Space sigue siendo
-el sistema de registro (clientes, sellos, panel); este servidor solo crea y
-actualiza la tarjeta de cada cliente en Google Wallet y genera el enlace
-«Guardar en Google Wallet».
+App de tarjeta de sellos de **Impresiones y diseños Jaci** con dos
+interfaces separadas sobre el mismo servidor:
 
-Clase de fidelidad: `3388000000023273989.jaci-sellos`
-Regla del programa: 1 sello por pedido desde $150 MXN, 5 sellos = taza
-personalizada gratis.
-
-## Endpoints
-
-| Método | Ruta | Qué hace |
+| Interfaz | Ruta | Para quién |
 |---|---|---|
-| GET | `/health` | Estado del servidor (sin secretos). |
-| GET | `/logo.png` | Logo nuevo de JaCi. Esta URL pública es la que va en «Logo Image URL» de la clase. |
-| POST | `/wallet/save-link` | Crea o actualiza la tarjeta del cliente y devuelve `{ saveUrl }`. |
-| POST | `/wallet/update` | Actualiza sellos (y aviso opcional `message`). |
-| POST | `/wallet/message` | Manda un aviso a la tarjeta del cliente. |
+| Cliente | `/` | Registro, su tarjeta con sellos-abeja y QR, reingreso con teléfono + código, botón «Añadir a Google Wallet». Nada del panel. |
+| Panel | `/panel` | Solo equipo JaCi, con PIN: sellar, anular, canjear, avisos, estadísticas, QR de mostrador, equipo y configuración. Este enlace no se comparte con clientes. |
 
-Los POST exigen la cabecera `x-jaci-secret`. Ese secreto debe vivir solo en
-el servidor del Space: **nunca** en el navegador del cliente.
+Regla cargada editable desde el panel: 1 sello por pedido desde $150 MXN,
+5 sellos = taza personalizada gratis, sello de bienvenida, espera de 12 h
+entre sellos de compra (el de bienvenida no bloquea el primer sello de
+compra). Premio guardable: al llegar a la meta se suma un premio listo y
+se sigue juntando; el canje no borra sellos extra.
 
-Ejemplo de cuerpo para `save-link` y `update`:
+Google Wallet: clase aprobada `3388000000023273989.jaci-sellos`. Solo
+Google; en iPhone se usa la tarjeta web. Sin NFC: todo por QR/código.
+Al sellar/anular/canjear la tarjeta de Wallet se actualiza sola (sin
+bloquear el panel si Google falla) y los avisos segmentados llegan por
+`addMessage` a quien ya guardó su tarjeta.
 
-```json
-{
-  "customerId": "cliente-123",
-  "name": "María",
-  "code": "JACI-ABC123",
-  "stamps": 2,
-  "goalStamps": 5,
-  "rewardText": "Taza personalizada gratis a los 5 sellos"
-}
-```
+## Arquitectura
 
-`update` acepta además `"message": { "header": "Ya casi", "body": "Te falta 1 sello" }`.
-`message` lleva `{ customerId, header, body }`.
+- `server.js` — arranque, `/health`, `/logo.png` y puente Google Wallet
+  (`/wallet/*` con secreto, compatibilidad con la versión anterior).
+- `lib/app.js` — API e interfaces (`/`, `/panel`, `/api/*`).
+- `lib/db.js` — datos: Postgres de Neon con `DATABASE_URL`; sin ella,
+  memoria temporal **solo para pruebas locales**.
+- `public/cliente.html`, `public/panel.html` — interfaces (CSS/JS en el
+  mismo archivo, marca JaCi amarillo `#F5C200`).
+- `public/qrcode.js` + `public/qrcode-utf8.js` — generador QR de
+  Kazuhiko Arase (MIT), vendorizado para no sumar dependencias npm.
+- Única dependencia npm: **`pg`** (driver oficial de Postgres), cargada
+  solo si hay `DATABASE_URL`. Se eligió `pg` sobre el cliente HTTP de
+  Neon porque es el driver estándar, funciona igual contra cualquier
+  Postgres y no ata el código a un proveedor.
 
 ## Variables de entorno
 
 | Variable | Obligatoria | Para qué |
 |---|---|---|
-| `JACI_SHARED_SECRET` | Sí | Secreto compartido con el Space (cabecera `x-jaci-secret`). |
-| Llave de cuenta de servicio | Sí | Archivo secreto de Render en `/etc/secrets/google-wallet-key.json`, o variable `GOOGLE_WALLET_KEY_JSON` con el JSON completo. |
+| `DATABASE_URL` | **Sí, en producción** | Postgres de Neon. Sin ella los datos viven en memoria y se pierden al reiniciar. |
+| `JACI_SETUP_CODE` | Sí, primera vez | Código de instalación de un solo uso: con él Javier crea su PIN del dueño en `/panel`. Después puede borrarse. |
+| Llave de cuenta de servicio | Sí | Archivo secreto de Render en `/etc/secrets/google-wallet-key.json`, o variable `GOOGLE_WALLET_KEY_JSON`. |
+| `JACI_SHARED_SECRET` | Sí | Secreto de los endpoints `/wallet/*` y firma de sesiones si no hay `JACI_SESSION_SECRET`. Nunca llega al navegador. |
+| `JACI_SESSION_SECRET` | No | Firma de cookies de sesión (panel 12 h, cliente 180 días). |
 | `PORT` | No | Render la pone sola. Local: 10000. |
-| `GOOGLE_WALLET_ISSUER_ID` | No | Por defecto `3388000000023273989`. |
-| `GOOGLE_WALLET_CLASS_SUFFIX` | No | Por defecto `jaci-sellos`. |
-| `GOOGLE_WALLET_KEY_PATH` | No | Ruta alterna del archivo de llave. |
+| `GOOGLE_WALLET_ISSUER_ID` / `GOOGLE_WALLET_CLASS_SUFFIX` | No | Por defecto `3388000000023273989` / `jaci-sellos`. |
 
-## Desplegar gratis en Render
+Seguridad: PIN de equipo con hash scrypt + salt, cookie de sesión firmada
+HMAC HttpOnly, códigos de cliente aleatorios no adivinables
+(`JACI-XXXXXX`), rate limit básico en registro/reingreso/PIN/setup,
+sin secretos en frontend ni en logs.
 
-1. Sube esta carpeta a un repositorio de GitHub (sin llave ni secretos: el
-   `.gitignore` ya los excluye).
-2. En Render: **New → Web Service**, conecta el repo, plan **Free**,
-   Build Command vacío (o `npm install`, no hay dependencias) y
-   Start Command `npm start`.
-3. En **Environment** agrega `JACI_SHARED_SECRET` con un valor largo y
-   aleatorio (el mismo que se configure en el Space).
-4. En **Environment → Secret Files** agrega el archivo
-   `google-wallet-key.json` con la llave de la cuenta de servicio de
-   Google Cloud. Render lo monta en `/etc/secrets/google-wallet-key.json`.
-5. Antes de desplegar, la cuenta de servicio debe estar invitada como
-   **Developer** en la Google Pay & Wallet Console (Users), y la clase
-   `jaci-sellos` debe tener como «Logo Image URL» la URL pública de este
-   servicio (`https://<servicio>.onrender.com/logo.png`) y pasar a revisión
-   (UNDER_REVIEW).
-6. Verifica `https://<servicio>.onrender.com/health` y `/logo.png`.
+## Desplegar en Render (servicio existente `jaci-sellos-server`)
 
-Ojo: el plan gratuito de Render se duerme tras un rato sin uso; la primera
-petición puede tardar unos segundos en despertar. El sello no se pierde: el
-Space guarda primero y luego avisa a este servidor.
+1. Sube el código al repo `modeloia69/jaci-sellos-server` (sin llave ni
+   secretos; el `.gitignore` los excluye). Archivos nuevos/cambiados:
+   `server.js`, `package.json`, `package-lock.json`, `lib/app.js`,
+   `lib/db.js`, `public/cliente.html`, `public/panel.html`,
+   `public/qrcode.js`, `public/qrcode-utf8.js`, `test/app-test.js`,
+   `README.md`, `PRUEBAS.md`.
+2. En Render el servicio ya existe (Free, `npm install` + `npm start`).
+   Agrega en **Environment**: `DATABASE_URL` (Neon) y `JACI_SETUP_CODE`
+   (valor largo inventado por Javier, solo para la primera vez).
+   `JACI_SHARED_SECRET` y la llave de Google ya están configurados.
+3. Al desplegar, las tablas se crean solas (`jaci_*`).
+4. Javier entra a `https://jaci-sellos-server.onrender.com/panel`, crea
+   su PIN con el código de instalación y confirma premio/regla en
+   Configuración. Después se puede borrar `JACI_SETUP_CODE`.
+5. El enlace para clientes y redes es la raíz:
+   `https://jaci-sellos-server.onrender.com/` (el QR de mostrador se
+   descarga desde el panel).
 
-## Probar localmente
+Ojo: el plan gratuito de Render se duerme tras ~15 min sin visitas; la
+primera apertura puede tardar hasta un minuto en despertar. Los sellos
+no se pierden: primero se guarda en la base y luego se avisa a Wallet.
+
+## Correr y probar localmente
 
 ```bash
-npm test   # flujo completo contra un mock local de Google, llave falsa
-npm start  # arranca en http://localhost:10000 (sin llave, /wallet/* da 503 controlado)
+npm install
+npm test    # puente Wallet (19) + app dos interfaces (42), mock de Google
+npm start   # http://localhost:10000/ y http://localhost:10000/panel
 ```
 
-Ver `PRUEBAS.md` para el detalle de qué se probó y qué falta probar con
-Google real.
+Sin `DATABASE_URL` corre en memoria (solo pruebas) y sin llave de Google
+el botón Wallet responde error controlado; el resto funciona. Para
+probar el panel local: `JACI_SETUP_CODE=lo-que-quieras npm start` y crea
+tu PIN en `/panel`.
+
+Ver `PRUEBAS.md` para el detalle de qué se probó y qué falta probar en
+producción (Neon real, Android real, arranque en frío de Render).
