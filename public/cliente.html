@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JaCi Sellos — Tu tarjeta</title>
+<meta name="theme-color" content="#F5C200">
+<link rel="icon" href="/logo.png">
+<style>
+  :root{--amarillo:#F5C200;--negro:#111;--gris:#555;--borde:#e5e0c8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fffdf4;color:var(--negro)}
+  main{max-width:480px;margin:0 auto;padding:20px 16px 48px}
+  header{text-align:center;padding:12px 0 4px}
+  header img{width:96px;height:96px;border-radius:22px}
+  h1{font-size:28px;margin:10px 0 2px;letter-spacing:.5px}
+  .slogan{color:var(--gris);font-style:italic;margin:0 0 6px}
+  .regla{background:var(--amarillo);border-radius:16px;padding:14px 16px;font-weight:600;text-align:center;margin:14px 0}
+  .card{background:#fff;border:1px solid var(--borde);border-radius:20px;padding:20px;box-shadow:0 4px 18px rgba(0,0,0,.06);margin:14px 0}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tabs button{flex:1;padding:12px;border-radius:12px;border:2px solid var(--negro);background:#fff;font-weight:700;font-size:15px;cursor:pointer}
+  .tabs button.activo{background:var(--negro);color:var(--amarillo)}
+  label{display:block;font-weight:600;margin:14px 0 6px}
+  input{width:100%;padding:13px;border:1.5px solid #ccc;border-radius:12px;font-size:16px}
+  .btn{display:block;width:100%;padding:15px;margin-top:18px;border:none;border-radius:14px;background:var(--amarillo);color:var(--negro);font-weight:800;font-size:17px;cursor:pointer;text-align:center;text-decoration:none}
+  .btn:disabled{opacity:.55}
+  .btn.negro{background:var(--negro);color:#fff}
+  .btn.suave{background:#fff;border:1.5px solid #ccc;color:var(--negro);font-weight:600}
+  .error{background:#fdecec;color:#8b1a1a;border-radius:12px;padding:12px;margin-top:14px;display:none}
+  .ok{background:#e9f7e9;color:#175c17;border-radius:12px;padding:12px;margin-top:14px;display:none}
+  .tarjeta{background:linear-gradient(135deg,#ffd83d,var(--amarillo));border-radius:22px;padding:20px;color:var(--negro)}
+  .tarjeta .nombre{font-size:22px;font-weight:800}
+  .tarjeta .codigo{font-family:ui-monospace,monospace;font-weight:700;letter-spacing:1px}
+  .sellos{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
+  .sello{width:52px;height:52px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;border:2px dashed rgba(0,0,0,.35)}
+  .sello img{width:38px;height:38px;border-radius:50%;opacity:.18;filter:grayscale(1)}
+  .sello.lleno{border:2px solid var(--negro)}
+  .sello.lleno img{opacity:1;filter:none}
+  .premio{font-weight:700;margin-top:8px}
+  .qr{text-align:center;margin:16px 0 4px}
+  .qr canvas,.qr img{width:180px;height:180px}
+  .volver{color:var(--gris);font-size:14px;line-height:1.5}
+  .aviso{border-left:5px solid var(--amarillo);padding:10px 14px;margin:10px 0;background:#fff;border-radius:0 12px 12px 0}
+  .aviso b{display:block}
+  footer{text-align:center;color:var(--gris);font-size:14px;margin-top:26px;line-height:1.6}
+  footer a{color:var(--negro);font-weight:700}
+  .oculto{display:none}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="/logo.png" alt="JaCi">
+    <h1>JaCi Sellos</h1>
+    <p class="slogan">Tu idea, tal como la imaginaste</p>
+  </header>
+
+  <div class="regla" id="regla">Cargando tu programa de sellos…</div>
+
+  <!-- Registro / reingreso -->
+  <section class="card" id="vista-acceso">
+    <div class="tabs">
+      <button id="tab-registro" class="activo" type="button">Quiero mi tarjeta</button>
+      <button id="tab-reingreso" type="button">Ya tengo mi tarjeta</button>
+    </div>
+
+    <form id="form-registro">
+      <label for="reg-nombre">Tu nombre</label>
+      <input id="reg-nombre" autocomplete="name" maxlength="80" required>
+      <label for="reg-telefono">Tu teléfono (WhatsApp)</label>
+      <input id="reg-telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="983 000 0000" required>
+      <label for="reg-cumple">Tu cumpleaños (opcional, para sorpresas)</label>
+      <input id="reg-cumple" type="date">
+      <button class="btn" type="submit">Crear mi tarjeta</button>
+    </form>
+
+    <form id="form-reingreso" class="oculto">
+      <label for="rei-telefono">Tu teléfono</label>
+      <input id="rei-telefono" type="tel" inputmode="tel" autocomplete="tel" required>
+      <label for="rei-codigo">Tu código JaCi</label>
+      <input id="rei-codigo" autocomplete="off" placeholder="JACI-XXXXXX" required>
+      <button class="btn" type="submit">Ver mi tarjeta</button>
+    </form>
+
+    <div class="error" id="error-acceso"></div>
+  </section>
+
+  <!-- Tarjeta del cliente -->
+  <section id="vista-tarjeta" class="oculto">
+    <div class="tarjeta">
+      <div class="nombre" id="t-nombre"></div>
+      <div class="codigo" id="t-codigo"></div>
+      <div class="sellos" id="t-sellos"></div>
+      <div class="premio" id="t-premio"></div>
+    </div>
+
+    <div class="card">
+      <div class="qr" id="t-qr"></div>
+      <p style="text-align:center;color:var(--gris);margin:4px 0 0">Muestra este código en JaCi para juntar tus sellos.</p>
+      <button class="btn negro" id="btn-wallet" type="button">Añadir a Google Wallet</button>
+      <div class="error" id="error-wallet"></div>
+      <div class="ok" id="ok-wallet"></div>
+      <p class="volver"><b>¿Cómo vuelves a tu tarjeta?</b> En Android guárdala en Google Wallet
+      con el botón de arriba. En iPhone agrega esta página a tu pantalla de inicio o guarda el enlace.
+      Si lo pierdes, entra desde este mismo enlace en «Ya tengo mi tarjeta» con tu teléfono y tu código:
+      tus sellos no se pierden.</p>
+    </div>
+
+    <div id="t-avisos"></div>
+    <button class="btn suave" id="btn-salir" type="button">Salir de mi tarjeta</button>
+  </section>
+
+  <footer>
+    Impresiones y diseños Jaci · Cancún<br>
+    WhatsApp <a href="https://wa.me/529834419561">983 441 9561</a>
+  </footer>
+</main>
+
+<script src="/qrcode.js"></script>
+<script src="/qrcode-utf8.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+let config = null;
+
+async function api(path, options) {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Algo salió mal, inténtalo otra vez.');
+  return data;
+}
+function mostrarError(id, msg) {
+  const el = $(id);
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+}
+function dibujarQR(el, texto) {
+  el.innerHTML = '';
+  try {
+    const qr = qrcode(0, 'M');
+    qr.addData(texto);
+    qr.make();
+    el.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 8, scalable: true });
+  } catch (e) { /* el código escrito sigue visible */ }
+}
+
+function pintarTarjeta(c) {
+  $('vista-acceso').classList.add('oculto');
+  $('vista-tarjeta').classList.remove('oculto');
+  $('t-nombre').textContent = c.name;
+  $('t-codigo').textContent = c.code;
+  const meta = config ? config.goalStamps : 5;
+  const sellos = $('t-sellos');
+  sellos.innerHTML = '';
+  for (let i = 0; i < meta; i++) {
+    const d = document.createElement('div');
+    d.className = 'sello' + (i < c.stamps ? ' lleno' : '');
+    d.innerHTML = '<img src="/logo.png" alt="">';
+    sellos.appendChild(d);
+  }
+  let texto = c.stamps + ' de ' + meta + ' sellos';
+  if (c.rewardsAvailable > 0) {
+    texto += ' · ¡Tienes ' + c.rewardsAvailable + ' premio' +
+      (c.rewardsAvailable > 1 ? 's' : '') + ' listo' +
+      (c.rewardsAvailable > 1 ? 's' : '') + ' para canjear en JaCi!';
+  } else if (config) {
+    const faltan = meta - c.stamps;
+    texto += ' · Te falta' + (faltan === 1 ? '' : 'n') + ' ' + faltan +
+      ' para tu ' + config.rewardText.toLowerCase();
+  }
+  $('t-premio').textContent = texto;
+  dibujarQR($('t-qr'), c.code);
+  const avisos = $('t-avisos');
+  avisos.innerHTML = '';
+  for (const n of (c.notices || [])) {
+    const d = document.createElement('div');
+    d.className = 'aviso';
+    const b = document.createElement('b');
+    b.textContent = n.header;
+    d.appendChild(b);
+    d.appendChild(document.createTextNode(n.body));
+    avisos.appendChild(d);
+  }
+}
+
+async function cargar() {
+  try {
+    config = await api('/api/config');
+    $('regla').textContent =
+      '1 sello por pedido desde $' + config.minPurchase + ' MXN · Junta ' +
+      config.goalStamps + ' sellos y llévate: ' + config.rewardText +
+      (config.welcomeStamp ? ' · ¡El primero va de bienvenida!' : '');
+  } catch (e) {
+    $('regla').textContent = 'Junta sellos en JaCi y gana tu premio.';
+  }
+  try {
+    const me = await api('/api/me');
+    if (me.customer) pintarTarjeta(me.customer);
+  } catch (e) { /* sin sesión: se queda el acceso */ }
+}
+
+$('tab-registro').onclick = () => {
+  $('tab-registro').classList.add('activo');
+  $('tab-reingreso').classList.remove('activo');
+  $('form-registro').classList.remove('oculto');
+  $('form-reingreso').classList.add('oculto');
+  mostrarError('error-acceso', '');
+};
+$('tab-reingreso').onclick = () => {
+  $('tab-reingreso').classList.add('activo');
+  $('tab-registro').classList.remove('activo');
+  $('form-reingreso').classList.remove('oculto');
+  $('form-registro').classList.add('oculto');
+  mostrarError('error-acceso', '');
+};
+
+$('form-registro').onsubmit = async (ev) => {
+  ev.preventDefault();
+  mostrarError('error-acceso', '');
+  try {
+    const data = await api('/api/register', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: $('reg-nombre').value,
+        phone: $('reg-telefono').value,
+        birthday: $('reg-cumple').value || null,
+      }),
+    });
+    pintarTarjeta(data.customer);
+  } catch (e) { mostrarError('error-acceso', e.message); }
+};
+
+$('form-reingreso').onsubmit = async (ev) => {
+  ev.preventDefault();
+  mostrarError('error-acceso', '');
+  try {
+    const data = await api('/api/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        phone: $('rei-telefono').value,
+        code: $('rei-codigo').value,
+      }),
+    });
+    pintarTarjeta(data.customer);
+  } catch (e) { mostrarError('error-acceso', e.message); }
+};
+
+$('btn-wallet').onclick = async () => {
+  const btn = $('btn-wallet');
+  mostrarError('error-wallet', '');
+  btn.disabled = true;
+  btn.textContent = 'Preparando tu tarjeta…';
+  try {
+    let data;
+    try {
+      data = await api('/api/me/wallet', { method: 'POST', body: '{}' });
+    } catch (e) {
+      // El servidor gratuito puede estar despertando: un reintento.
+      await new Promise((r) => setTimeout(r, 4000));
+      data = await api('/api/me/wallet', { method: 'POST', body: '{}' });
+    }
+    window.location.href = data.saveUrl;
+  } catch (e) {
+    mostrarError('error-wallet',
+      'No se pudo preparar tu tarjeta de Google Wallet. Tu tarjeta web sigue aquí; inténtalo otra vez en un momento.');
+    btn.disabled = false;
+    btn.textContent = 'Añadir a Google Wallet';
+  }
+};
+
+$('btn-salir').onclick = async () => {
+  await api('/api/logout', { method: 'POST', body: '{}' }).catch(() => {});
+  $('vista-tarjeta').classList.add('oculto');
+  $('vista-acceso').classList.remove('oculto');
+};
+
+cargar();
+</script>
+</body>
+</html>

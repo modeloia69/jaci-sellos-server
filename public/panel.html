@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel JaCi Sellos</title>
+<meta name="theme-color" content="#111111">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/logo.png">
+<style>
+  :root{--amarillo:#F5C200;--negro:#111;--gris:#555;--borde:#e3e3e3}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f7f7f5;color:var(--negro)}
+  main{max-width:760px;margin:0 auto;padding:18px 14px 56px}
+  header{display:flex;align-items:center;gap:12px}
+  header img{width:52px;height:52px;border-radius:12px}
+  h1{font-size:22px;margin:0}
+  .sub{color:var(--gris);font-size:14px}
+  .card{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:18px;margin:14px 0}
+  label{display:block;font-weight:600;margin:12px 0 6px}
+  input,select,textarea{width:100%;padding:12px;border:1.5px solid #ccc;border-radius:12px;font-size:16px;font-family:inherit}
+  .btn{display:inline-block;padding:13px 18px;border:none;border-radius:12px;background:var(--amarillo);color:var(--negro);font-weight:800;font-size:16px;cursor:pointer;text-decoration:none;text-align:center}
+  .btn.negro{background:var(--negro);color:#fff}
+  .btn.suave{background:#fff;border:1.5px solid #ccc;font-weight:600}
+  .btn.chico{padding:8px 12px;font-size:14px;border-radius:10px}
+  .btn:disabled{opacity:.55}
+  .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .fila>*{flex:1}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 4px}
+  .tabs button{padding:10px 14px;border-radius:999px;border:2px solid var(--negro);background:#fff;font-weight:700;cursor:pointer}
+  .tabs button.activo{background:var(--negro);color:var(--amarillo)}
+  .error{background:#fdecec;color:#8b1a1a;border-radius:12px;padding:12px;margin-top:12px;display:none}
+  .ok{background:#e9f7e9;color:#175c17;border-radius:12px;padding:12px;margin-top:12px;display:none}
+  .cliente{border:1px solid var(--borde);border-radius:14px;padding:14px;margin:10px 0}
+  .cliente b{font-size:17px}
+  .meta{color:var(--gris);font-size:14px;line-height:1.5}
+  .pill{display:inline-block;background:var(--amarillo);border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}
+  .pill.gris{background:#eee}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:8px 6px;border-bottom:1px solid var(--borde);text-align:left}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .stat{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px;text-align:center}
+  .stat .num{font-size:28px;font-weight:800}
+  .qr{text-align:center}
+  .qr svg{width:280px;height:280px}
+  .oculto{display:none}
+  .pin{font-size:26px;text-align:center;letter-spacing:8px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="/logo.png" alt="JaCi">
+    <div>
+      <h1>Panel JaCi Sellos</h1>
+      <div class="sub" id="quien">Solo para el equipo de JaCi</div>
+    </div>
+  </header>
+
+  <!-- Primera configuración -->
+  <section class="card oculto" id="vista-setup">
+    <h2>Primera configuración</h2>
+    <p>Todavía no hay PIN de equipo. Crea el PIN del dueño con el código de
+    instalación que configuraste en el servidor (<b>JACI_SETUP_CODE</b>).
+    Este código solo sirve una vez.</p>
+    <form id="form-setup">
+      <label for="setup-codigo">Código de instalación</label>
+      <input id="setup-codigo" autocomplete="off" required>
+      <label for="setup-nombre">Tu nombre</label>
+      <input id="setup-nombre" autocomplete="name" maxlength="60" required>
+      <label for="setup-pin">PIN nuevo (4 a 8 dígitos)</label>
+      <input id="setup-pin" class="pin" inputmode="numeric" autocomplete="new-password" maxlength="8" required>
+      <p><button class="btn" type="submit">Crear mi PIN y entrar</button></p>
+    </form>
+    <div class="error" id="error-setup"></div>
+  </section>
+
+  <!-- Acceso con PIN -->
+  <section class="card oculto" id="vista-pin">
+    <h2>Entra con tu PIN</h2>
+    <form id="form-pin">
+      <label for="pin">PIN del equipo</label>
+      <input id="pin" class="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" required>
+      <p><button class="btn" type="submit">Entrar al panel</button></p>
+    </form>
+    <div class="error" id="error-pin"></div>
+  </section>
+
+  <!-- Panel -->
+  <div id="vista-panel" class="oculto">
+    <nav class="tabs" id="tabs">
+      <button data-tab="sellar" class="activo" type="button">Sellar</button>
+      <button data-tab="clientes" type="button">Clientes</button>
+      <button data-tab="avisos" type="button">Avisos</button>
+      <button data-tab="stats" type="button">Estadísticas</button>
+      <button data-tab="qr" type="button">QR mostrador</button>
+      <button data-tab="equipo" type="button">Equipo</button>
+      <button data-tab="config" type="button">Configuración</button>
+      <button id="btn-salir" type="button">Salir</button>
+    </nav>
+    <div class="error" id="error-panel"></div>
+    <div class="ok" id="ok-panel"></div>
+
+    <section class="card" data-seccion="sellar">
+      <h2>Sellar a un cliente</h2>
+      <label for="buscar">Busca por código, teléfono o nombre</label>
+      <div class="fila">
+        <input id="buscar" placeholder="JACI-XXXXXX, 983… o nombre" autocomplete="off">
+        <button class="btn negro" id="btn-buscar" type="button" style="flex:0 0 auto">Buscar</button>
+      </div>
+      <div id="resultados"></div>
+    </section>
+
+    <section class="card oculto" data-seccion="clientes">
+      <h2>Clientes</h2>
+      <div class="fila">
+        <button class="btn suave" id="btn-demo" type="button">Crear cliente de prueba</button>
+        <a class="btn suave" href="/api/panel/export.csv">Exportar CSV</a>
+      </div>
+      <div id="lista-clientes"></div>
+    </section>
+
+    <section class="card oculto" data-seccion="avisos">
+      <h2>Mandar un aviso</h2>
+      <p class="meta" id="avisos-limite"></p>
+      <form id="form-aviso">
+        <label for="aviso-audiencia">¿A quién?</label>
+        <select id="aviso-audiencia">
+          <option value="all">Todos los clientes</option>
+          <option value="near">Cerca del premio (les falta 1 sello)</option>
+          <option value="inactive">Sin venir en 30 días</option>
+          <option value="birthday">Cumpleaños este mes</option>
+        </select>
+        <label for="aviso-titulo">Título</label>
+        <input id="aviso-titulo" maxlength="80" required placeholder="¡Ya casi!">
+        <label for="aviso-texto">Mensaje</label>
+        <textarea id="aviso-texto" rows="3" maxlength="300" required
+          placeholder="Te falta 1 sello para tu taza gratis. ¡Te esperamos en JaCi!"></textarea>
+        <p><button class="btn" type="submit">Enviar aviso</button></p>
+      </form>
+      <h3>Avisos enviados</h3>
+      <div id="lista-avisos"></div>
+    </section>
+
+    <section class="oculto" data-seccion="stats">
+      <div class="stats" id="stats-grid"></div>
+      <div class="card"><h3>Sellos por día (14 días)</h3><div id="stats-dias"></div></div>
+      <div class="card"><h3>Sellos por persona del equipo</h3><div id="stats-equipo"></div></div>
+    </section>
+
+    <section class="card oculto" data-seccion="qr">
+      <h2>QR de mostrador</h2>
+      <p class="meta">Este QR lleva a tus clientes a crear su tarjeta. Imprímelo y ponlo en el mostrador.</p>
+      <div class="qr" id="qr-mostrador"></div>
+      <p style="text-align:center"><b id="qr-url"></b></p>
+      <p style="text-align:center">
+        <button class="btn" id="btn-descargar-qr" type="button">Descargar QR (PNG)</button>
+      </p>
+    </section>
+
+    <section class="card oculto" data-seccion="equipo">
+      <h2>Equipo</h2>
+      <div id="lista-equipo"></div>
+      <h3>Agregar persona</h3>
+      <form id="form-equipo">
+        <label for="equipo-nombre">Nombre</label>
+        <input id="equipo-nombre" maxlength="60" required>
+        <label for="equipo-pin">PIN (4 a 8 dígitos, distinto al de los demás)</label>
+        <input id="equipo-pin" inputmode="numeric" maxlength="8" required>
+        <p><button class="btn" type="submit">Agregar al equipo</button></p>
+      </form>
+    </section>
+
+    <section class="card oculto" data-seccion="config">
+      <h2>Configuración del programa</h2>
+      <form id="form-config">
+        <label for="cfg-meta">Sellos para el premio</label>
+        <input id="cfg-meta" type="number" min="1" max="30" required>
+        <label for="cfg-premio">Premio</label>
+        <input id="cfg-premio" maxlength="120" required>
+        <label for="cfg-minimo">Compra mínima por sello (MXN)</label>
+        <input id="cfg-minimo" type="number" min="0" max="100000" required>
+        <label for="cfg-espera">Espera entre sellos (horas)</label>
+        <input id="cfg-espera" type="number" min="0" max="720" required>
+        <label for="cfg-bienvenida">Sello de bienvenida</label>
+        <select id="cfg-bienvenida">
+          <option value="true">Activado</option>
+          <option value="false">Desactivado</option>
+        </select>
+        <label for="cfg-avisos">Avisos máximos por mes</label>
+        <input id="cfg-avisos" type="number" min="0" max="31" required>
+        <p><button class="btn" type="submit">Guardar configuración</button></p>
+      </form>
+    </section>
+  </div>
+</main>
+
+<script src="/qrcode.js"></script>
+<script src="/qrcode-utf8.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+let config = null;
+let clientesCache = [];
+
+async function api(path, options) {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Algo salió mal.');
+  return data;
+}
+function aviso(id, msg) {
+  const el = $(id);
+  el.textContent = msg || '';
+  el.style.display = msg ? 'block' : 'none';
+}
+function okPanel(msg) { aviso('ok-panel', msg); aviso('error-panel', ''); }
+function errorPanel(msg) { aviso('error-panel', msg); aviso('ok-panel', ''); }
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function arrancar() {
+  const st = await api('/api/panel/status').catch(() => ({}));
+  if (st.needsSetup) {
+    $('vista-setup').classList.remove('oculto');
+  } else if (st.actor) {
+    entrar(st.actor);
+  } else {
+    $('vista-pin').classList.remove('oculto');
+  }
+}
+function entrar(actor) {
+  $('vista-setup').classList.add('oculto');
+  $('vista-pin').classList.add('oculto');
+  $('vista-panel').classList.remove('oculto');
+  $('quien').textContent = 'Hola, ' + actor + ' · Solo para el equipo de JaCi';
+  cargarConfig();
+  pintarQR();
+}
+
+$('form-setup').onsubmit = async (ev) => {
+  ev.preventDefault();
+  aviso('error-setup', '');
+  try {
+    const d = await api('/api/panel/setup', {
+      method: 'POST',
+      body: JSON.stringify({
+        setupCode: $('setup-codigo').value,
+        name: $('setup-nombre').value,
+        pin: $('setup-pin').value,
+      }),
+    });
+    entrar(d.actor);
+  } catch (e) { aviso('error-setup', e.message); }
+};
+
+$('form-pin').onsubmit = async (ev) => {
+  ev.preventDefault();
+  aviso('error-pin', '');
+  try {
+    const d = await api('/api/panel/login', {
+      method: 'POST',
+      body: JSON.stringify({ pin: $('pin').value }),
+    });
+    $('pin').value = '';
+    entrar(d.actor);
+  } catch (e) { aviso('error-pin', e.message); }
+};
+
+$('btn-salir').onclick = async () => {
+  await api('/api/panel/logout', { method: 'POST', body: '{}' }).catch(() => {});
+  location.reload();
+};
+
+$('tabs').addEventListener('click', (ev) => {
+  const btn = ev.target.closest('button[data-tab]');
+  if (!btn) return;
+  document.querySelectorAll('#tabs button[data-tab]').forEach((b) =>
+    b.classList.toggle('activo', b === btn));
+  document.querySelectorAll('[data-seccion]').forEach((s) =>
+    s.classList.toggle('oculto', s.dataset.seccion !== btn.dataset.tab));
+  aviso('error-panel', ''); aviso('ok-panel', '');
+  if (btn.dataset.tab === 'clientes') cargarClientes();
+  if (btn.dataset.tab === 'avisos') cargarAvisos();
+  if (btn.dataset.tab === 'stats') cargarStats();
+  if (btn.dataset.tab === 'equipo') cargarEquipo();
+  if (btn.dataset.tab === 'config') cargarConfig();
+});
+
+function tarjetaCliente(c, conAcciones) {
+  const meta = config ? config.goalStamps : 5;
+  const div = document.createElement('div');
+  div.className = 'cliente';
+  div.innerHTML =
+    '<b>' + esc(c.name) + '</b> ' +
+    (c.isDemo ? '<span class="pill gris">prueba</span> ' : '') +
+    '<span class="pill">' + c.stamps + ' de ' + meta + ' sellos</span> ' +
+    (c.rewardsAvailable > 0
+      ? '<span class="pill">' + c.rewardsAvailable + ' premio(s) listo(s)</span>' : '') +
+    '<div class="meta">Código ' + esc(c.code) + ' · Tel. ' + esc(c.phone) +
+    (c.birthday ? ' · Cumpleaños ' + esc(c.birthday) : '') +
+    (c.walletSaved ? ' · Google Wallet ✓' : '') + '</div>';
+  if (conAcciones) {
+    const fila = document.createElement('div');
+    fila.className = 'fila';
+    fila.style.marginTop = '10px';
+    const monto = document.createElement('input');
+    monto.type = 'number'; monto.min = '0'; monto.placeholder = 'Monto del pedido $';
+    monto.style.flex = '1';
+    const bSellar = document.createElement('button');
+    bSellar.className = 'btn'; bSellar.textContent = 'Sellar';
+    bSellar.onclick = () => accion('/api/panel/stamp',
+      { customerId: c.id, amount: monto.value ? Number(monto.value) : null },
+      'Sello agregado a ' + c.name + '.');
+    const bAnular = document.createElement('button');
+    bAnular.className = 'btn suave'; bAnular.textContent = 'Anular último sello';
+    bAnular.onclick = () => accion('/api/panel/undo', { customerId: c.id },
+      'Último sello de ' + c.name + ' anulado.');
+    const bCanjear = document.createElement('button');
+    bCanjear.className = 'btn negro'; bCanjear.textContent = 'Canjear premio';
+    bCanjear.disabled = !(c.rewardsAvailable > 0);
+    bCanjear.onclick = () => accion('/api/panel/redeem', { customerId: c.id },
+      'Premio entregado a ' + c.name + '.');
+    fila.append(monto, bSellar, bAnular, bCanjear);
+    div.appendChild(fila);
+  }
+  return div;
+}
+
+async function accion(path, body, mensaje) {
+  try {
+    await api(path, { method: 'POST', body: JSON.stringify(body) });
+    okPanel(mensaje);
+    buscar();
+    cargarClientes();
+  } catch (e) { errorPanel(e.message); }
+}
+
+async function buscar() {
+  const q = $('buscar').value.trim();
+  const cont = $('resultados');
+  if (!q) { cont.innerHTML = ''; return; }
+  try {
+    const d = await api('/api/panel/customers?q=' + encodeURIComponent(q));
+    clientesCache = d.customers;
+    cont.innerHTML = d.customers.length ? '' :
+      '<p class="meta">Sin resultados. Revisa el código o el teléfono.</p>';
+    for (const c of d.customers) cont.appendChild(tarjetaCliente(c, true));
+  } catch (e) { errorPanel(e.message); }
+}
+$('btn-buscar').onclick = buscar;
+$('buscar').addEventListener('input', () => { clearTimeout(window._bt); window._bt = setTimeout(buscar, 350); });
+
+async function cargarClientes() {
+  try {
+    const d = await api('/api/panel/customers');
+    const cont = $('lista-clientes');
+    cont.innerHTML = d.customers.length ? '' :
+      '<p class="meta">Todavía no hay clientes registrados.</p>';
+    for (const c of d.customers) {
+      const div = tarjetaCliente(c, true);
+      if (c.isDemo) {
+        const b = document.createElement('button');
+        b.className = 'btn suave chico';
+        b.textContent = 'Borrar cliente de prueba';
+        b.onclick = async () => {
+          try {
+            await api('/api/panel/customers/' + c.id, { method: 'DELETE' });
+            okPanel('Cliente de prueba borrado.');
+            cargarClientes();
+          } catch (e) { errorPanel(e.message); }
+        };
+        div.appendChild(b);
+      }
+      cont.appendChild(div);
+    }
+  } catch (e) { errorPanel(e.message); }
+}
+$('btn-demo').onclick = async () => {
+  try {
+    await api('/api/panel/demo', { method: 'POST', body: '{}' });
+    okPanel('Cliente de prueba creado.');
+    cargarClientes();
+  } catch (e) { errorPanel(e.message); }
+};
+
+async function cargarAvisos() {
+  try {
+    const d = await api('/api/panel/notices');
+    $('avisos-limite').textContent =
+      'Llevas ' + d.sentThisMonth + ' de ' + d.monthlyLimit +
+      ' avisos este mes. Llegan a la tarjeta web y a Google Wallet de quien ya la guardó.';
+    $('lista-avisos').innerHTML = d.notices.length
+      ? '<table><tr><th>Fecha</th><th>A quién</th><th>Aviso</th><th>Llegó a</th></tr>' +
+        d.notices.map((n) =>
+          '<tr><td>' + esc(n.createdAt.slice(0, 10)) + '</td><td>' + esc(n.audience) +
+          '</td><td><b>' + esc(n.header) + '</b><br>' + esc(n.body) +
+          '</td><td>' + n.recipients + '</td></tr>').join('') + '</table>'
+      : '<p class="meta">Todavía no mandas avisos.</p>';
+  } catch (e) { errorPanel(e.message); }
+}
+$('form-aviso').onsubmit = async (ev) => {
+  ev.preventDefault();
+  try {
+    const d = await api('/api/panel/notices', {
+      method: 'POST',
+      body: JSON.stringify({
+        audience: $('aviso-audiencia').value,
+        header: $('aviso-titulo').value,
+        body: $('aviso-texto').value,
+      }),
+    });
+    okPanel('Aviso enviado a ' + d.recipients + ' cliente(s).');
+    $('aviso-titulo').value = ''; $('aviso-texto').value = '';
+    cargarAvisos();
+  } catch (e) { errorPanel(e.message); }
+};
+
+async function cargarStats() {
+  try {
+    const s = await api('/api/panel/stats');
+    const datos = [
+      ['Clientes', s.totalCustomers],
+      ['Sellos hoy', s.stampsToday],
+      ['Sellos 7 días', s.stampsWeek],
+      ['Premios listos', s.rewardsReady],
+      ['Canjes totales', s.totalRedeems],
+      ['Cerca del premio', s.nearReward],
+      ['Sin venir 30 días', s.inactive30],
+      ['Con Google Wallet', s.walletSaved],
+    ];
+    $('stats-grid').innerHTML = datos.map(([t, n]) =>
+      '<div class="stat"><div class="num">' + n + '</div><div class="meta">' + t + '</div></div>').join('');
+    $('stats-dias').innerHTML = '<table><tr><th>Día</th><th>Sellos</th></tr>' +
+      s.byDay.map((d) => '<tr><td>' + esc(d.day) + '</td><td>' + d.stamps + '</td></tr>').join('') + '</table>';
+    $('stats-equipo').innerHTML = s.byActor.length
+      ? '<table><tr><th>Persona</th><th>Sellos</th><th>Canjes</th></tr>' +
+        s.byActor.map((a) => '<tr><td>' + esc(a.actor) + '</td><td>' + a.stamps +
+          '</td><td>' + a.redeems + '</td></tr>').join('') + '</table>'
+      : '<p class="meta">Sin movimientos todavía.</p>';
+  } catch (e) { errorPanel(e.message); }
+}
+
+function pintarQR() {
+  const url = location.origin + '/';
+  $('qr-url').textContent = url;
+  try {
+    const qr = qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    $('qr-mostrador').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 12, scalable: true });
+  } catch (e) { /* queda la URL escrita */ }
+}
+$('btn-descargar-qr').onclick = () => {
+  const svg = $('qr-mostrador').querySelector('svg');
+  if (!svg) return;
+  const xml = new XMLSerializer().serializeToString(svg);
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 900; canvas.height = 900;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 900, 900);
+    ctx.drawImage(img, 0, 0, 900, 900);
+    const a = document.createElement('a');
+    a.download = 'jaci-sellos-qr-mostrador.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+};
+
+async function cargarEquipo() {
+  try {
+    const d = await api('/api/panel/team');
+    $('lista-equipo').innerHTML = '<table><tr><th>Nombre</th><th>Estado</th><th></th></tr>' +
+      d.team.map((t) =>
+        '<tr><td>' + esc(t.name) + '</td><td>' + (t.active ? 'Activo' : 'Desactivado') +
+        '</td><td>' + (t.active
+          ? '<button class="btn suave chico" data-desactivar="' + t.id + '">Desactivar</button>'
+          : '') + '</td></tr>').join('') + '</table>';
+    document.querySelectorAll('[data-desactivar]').forEach((b) => {
+      b.onclick = async () => {
+        try {
+          await api('/api/panel/team/' + b.dataset.desactivar + '/deactivate',
+            { method: 'POST', body: '{}' });
+          okPanel('Persona desactivada: su PIN ya no entra.');
+          cargarEquipo();
+        } catch (e) { errorPanel(e.message); }
+      };
+    });
+  } catch (e) { errorPanel(e.message); }
+}
+$('form-equipo').onsubmit = async (ev) => {
+  ev.preventDefault();
+  try {
+    await api('/api/panel/team', {
+      method: 'POST',
+      body: JSON.stringify({ name: $('equipo-nombre').value, pin: $('equipo-pin').value }),
+    });
+    okPanel('Persona agregada al equipo.');
+    $('equipo-nombre').value = ''; $('equipo-pin').value = '';
+    cargarEquipo();
+  } catch (e) { errorPanel(e.message); }
+};
+
+async function cargarConfig() {
+  try {
+    config = await api('/api/config');
+    $('cfg-meta').value = config.goalStamps;
+    $('cfg-premio').value = config.rewardText;
+    $('cfg-minimo').value = config.minPurchase;
+    $('cfg-espera').value = config.waitHours;
+    $('cfg-bienvenida').value = String(config.welcomeStamp);
+    $('cfg-avisos').value = config.noticeMonthlyLimit;
+  } catch (e) { /* se reintenta al abrir la pestaña */ }
+}
+$('form-config').onsubmit = async (ev) => {
+  ev.preventDefault();
+  try {
+    config = await api('/api/panel/settings', {
+      method: 'PUT',
+      body: JSON.stringify({
+        goalStamps: Number($('cfg-meta').value),
+        rewardText: $('cfg-premio').value,
+        minPurchase: Number($('cfg-minimo').value),
+        waitHours: Number($('cfg-espera').value),
+        welcomeStamp: $('cfg-bienvenida').value === 'true',
+        noticeMonthlyLimit: Number($('cfg-avisos').value),
+      }),
+    });
+    okPanel('Configuración guardada.');
+  } catch (e) { errorPanel(e.message); }
+};
+
+arrancar();
+</script>
+</body>
+</html>
