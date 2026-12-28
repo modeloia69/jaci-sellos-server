@@ -16,6 +16,13 @@ se sigue juntando; el canje no borra sellos extra.
 
 Google Wallet: clase aprobada `3388000000023273989.jaci-sellos`. Solo
 Google; en iPhone se usa la tarjeta web. Sin NFC: todo por QR/código.
+El QR de la tarjeta del cliente (web y Wallet) codifica exactamente su
+código pelón `JACI-XXXXXX`. En el panel, «📷 Escanear QR del cliente»
+abre la cámara, lee ese QR y deja al cliente listo para sellar sin
+recapturar; la búsqueda manual por código/teléfono/nombre sigue igual.
+La cámara exige HTTPS (`getUserMedia`): en Render lo hay; en local
+funciona en `localhost`. Si el permiso se niega o no hay cámara, el
+panel lo dice y queda la búsqueda manual.
 Al sellar/anular/canjear la tarjeta de Wallet se actualiza sola (sin
 bloquear el panel si Google falla) y los avisos segmentados llegan por
 `addMessage` a quien ya guardó su tarjeta.
@@ -31,6 +38,12 @@ bloquear el panel si Google falla) y los avisos segmentados llegan por
   mismo archivo, marca JaCi amarillo `#F5C200`).
 - `public/qrcode.js` + `public/qrcode-utf8.js` — generador QR de
   Kazuhiko Arase (MIT), vendorizado para no sumar dependencias npm.
+- `public/jsQR.js` (+ `public/LICENSE-jsQR.txt`) — lector QR jsQR
+  1.4.0 (Apache-2.0), vendorizado sin CDN como respaldo cuando el
+  navegador no trae `BarcodeDetector` nativo (el escáner usa el
+  nativo primero). `public/qr-codigo.js` interpreta lo escaneado:
+  acepta el código pelón o dentro de una URL y rechaza QR ajenos
+  (incluido el de mostrador, que no lleva código).
 - Única dependencia npm: **`pg`** (driver oficial de Postgres), cargada
   solo si hay `DATABASE_URL`. Se eligió `pg` sobre el cliente HTTP de
   Neon porque es el driver estándar, funciona igual contra cualquier
@@ -59,8 +72,9 @@ sin secretos en frontend ni en logs.
    secretos; el `.gitignore` los excluye). Archivos nuevos/cambiados:
    `server.js`, `package.json`, `package-lock.json`, `lib/app.js`,
    `lib/db.js`, `public/cliente.html`, `public/panel.html`,
-   `public/qrcode.js`, `public/qrcode-utf8.js`, `test/app-test.js`,
-   `README.md`, `PRUEBAS.md`.
+   `public/qrcode.js`, `public/qrcode-utf8.js`, `public/qr-codigo.js`,
+   `public/jsQR.js`, `public/LICENSE-jsQR.txt`, `test/app-test.js`,
+   `test/qr-test.js`, `README.md`, `PRUEBAS.md`.
 2. En Render el servicio ya existe (Free, `npm install` + `npm start`).
    Agrega en **Environment**: `DATABASE_URL` (Neon) y `JACI_SETUP_CODE`
    (valor largo inventado por Javier, solo para la primera vez).
@@ -81,7 +95,7 @@ no se pierden: primero se guarda en la base y luego se avisa a Wallet.
 
 ```bash
 npm install
-npm test    # puente Wallet (19) + app dos interfaces (42), mock de Google
+npm test    # puente Wallet (19) + app dos interfaces (42) + QR (10), mock de Google
 npm start   # http://localhost:10000/ y http://localhost:10000/panel
 ```
 
