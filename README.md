@@ -19,6 +19,28 @@ se gastan). Promo puntos dobles x2 activable en Configuración con
 fecha de fin. En el panel Javier escribe el monto y los puntos se
 calculan solos (con vista previa). Anular quita la última suma.
 
+Felicitación automática de cumpleaños (pedido de Javier 2026-12-28,
+«que el mensaje no parezca vender»): el día exacto en
+**America/Cancun**, cada cliente con fecha registrada recibe una sola
+felicitación personalizada por año — título «🎂 ¡Feliz cumpleaños,
+{nombre}!» y cuerpo «Que hoy te consientan mucho y la pases de lo
+mejor con los tuyos. Un abrazo de parte de JaCi. 🐝», sin puntos, sin
+premio y sin venta. Llega a su tarjeta web y por `addMessage` a Google
+Wallet si la guardó. Quien nació un **29 de febrero** la recibe el
+**28 de febrero en años no bisiestos** (el 29 en bisiestos). En
+Configuración del panel se puede pausar y editar título/cuerpo
+(`{nombre}` = primer nombre); en Avisos el historial la marca como
+automática y **no cuenta contra el límite mensual** de avisos de
+promo. Disparo: `POST /api/cron/birthdays` con cabecera
+`x-jaci-secret` (el mismo `JACI_SHARED_SECRET` de `/wallet/*`; sin
+secreto válido → 401), que el programador externo llama a diario y de
+paso despierta el Render gratuito; además, al cargar cliente o panel
+se hace una revisión oportunista (máximo cada 10 min) por si el cron
+falló. El candado idempotente es la tabla `jaci_birthday_greetings`
+(llave primaria cliente+año): cron y revisión a la vez mandan una
+sola. Las columnas `kind`/`automatic` de `jaci_notices` se agregan con
+`ALTER ... IF NOT EXISTS`, sin borrar datos.
+
 Migración: al arrancar, cada cliente anterior convierte sus sellos a
 puntos (1 sello = 20 puntos; premio listo = 100) en un lote que vence a
 los 12 meses. Es idempotente (`points_migrated`), no borra clientes ni
@@ -45,6 +67,9 @@ bloquear el panel si Google falla) y los avisos segmentados llegan por
 - `lib/app.js` — API e interfaces (`/`, `/panel`, `/api/*`).
 - `lib/points.js` — lógica JaCi Puntos: redondeo, x2, lotes FIFO,
   vencimiento y migración sellos→puntos (reloj inyectable para pruebas).
+- `lib/birthdays.js` — felicitación automática de cumpleaños: fecha en
+  America/Cancun, regla del 29 de febrero, primer nombre y texto
+  aprobado sin venta.
 - `lib/db.js` — datos: Postgres de Neon con `DATABASE_URL`; sin ella,
   memoria temporal **solo para pruebas locales**.
 - `public/cliente.html`, `public/panel.html` — interfaces (CSS/JS en el
@@ -86,8 +111,9 @@ sin secretos en frontend ni en logs.
    `server.js`, `package.json`, `package-lock.json`, `lib/app.js`,
    `lib/db.js`, `public/cliente.html`, `public/panel.html`,
    `public/qrcode.js`, `public/qrcode-utf8.js`, `public/qr-codigo.js`,
-   `public/jsQR.js`, `public/LICENSE-jsQR.txt`, `lib/points.js`,
+   `public/jsQR.js`, `public/LICENSE-jsQR.txt`, `lib/points.js`, `lib/birthdays.js`,
    `test/app-test.js`, `test/qr-test.js`, `test/points-test.js`,
+   `test/birthdays-test.js`,
    `README.md`, `PRUEBAS.md`.
 2. En Render el servicio ya existe (Free, `npm install` + `npm start`).
    Agrega en **Environment**: `DATABASE_URL` (Neon) y `JACI_SETUP_CODE`
@@ -110,7 +136,7 @@ no se pierden: primero se guarda en la base y luego se avisa a Wallet.
 
 ```bash
 npm install
-npm test    # puente Wallet + app dos interfaces + QR + puntos, mock de Google
+npm test    # puente Wallet + app + QR + puntos + cumpleaños, mock de Google
 npm start   # http://localhost:10000/ y http://localhost:10000/panel
 ```
 

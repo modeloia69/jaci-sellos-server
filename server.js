@@ -304,7 +304,10 @@ function validateCardInput(input) {
 
 // ---------- App JaCi Puntos (cliente `/` + panel `/panel`) ----------
 const { createApp } = require('./lib/app');
-const app = createApp({ upsertObject, addMessage, saveUrlFor });
+// sharedSecret: el mismo de /wallet/*, para POST /api/cron/birthdays.
+const app = createApp(
+  { upsertObject, addMessage, saveUrlFor },
+  { sharedSecret: SHARED_SECRET });
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
