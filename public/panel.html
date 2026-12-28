@@ -201,6 +201,19 @@
         <input id="cfg-dobles" type="date">
         <label for="cfg-avisos">Avisos máximos por mes</label>
         <input id="cfg-avisos" type="number" min="0" max="31" required>
+        <h3 style="margin-top:22px">🎂 Felicitación automática de cumpleaños</h3>
+        <p class="meta">Se manda sola el día del cumpleaños de cada cliente
+        que dejó su fecha, a su tarjeta web y a Google Wallet. Es solo
+        felicitar, sin vender, y no cuenta contra el límite de avisos.
+        Usa <b>{nombre}</b> y se cambia por el primer nombre del cliente.</p>
+        <label for="cfg-cumple-activo" style="display:flex;gap:10px;align-items:center;font-weight:600">
+          <input id="cfg-cumple-activo" type="checkbox" style="width:auto">
+          Felicitaciones activadas
+        </label>
+        <label for="cfg-cumple-titulo">Título de la felicitación</label>
+        <input id="cfg-cumple-titulo" maxlength="80" required>
+        <label for="cfg-cumple-texto">Mensaje de la felicitación</label>
+        <textarea id="cfg-cumple-texto" rows="3" maxlength="300" required></textarea>
         <p><button class="btn" type="submit">Guardar configuración</button></p>
       </form>
     </section>
@@ -567,12 +580,15 @@ async function cargarAvisos() {
     const d = await api('/api/panel/notices');
     $('avisos-limite').textContent =
       'Llevas ' + d.sentThisMonth + ' de ' + d.monthlyLimit +
-      ' avisos este mes. Llegan a la tarjeta web y a Google Wallet de quien ya la guardó.';
+      ' avisos de promo este mes. Llegan a la tarjeta web y a Google Wallet de quien ya la guardó. Las felicitaciones de cumpleaños son automáticas y no cuentan en este límite.';
     $('lista-avisos').innerHTML = d.notices.length
       ? '<table><tr><th>Fecha</th><th>A quién</th><th>Aviso</th><th>Llegó a</th></tr>' +
         d.notices.map((n) =>
-          '<tr><td>' + esc(n.createdAt.slice(0, 10)) + '</td><td>' + esc(n.audience) +
-          '</td><td><b>' + esc(n.header) + '</b><br>' + esc(n.body) +
+          '<tr><td>' + esc(n.createdAt.slice(0, 10)) + '</td><td>' +
+          esc(n.automatic ? '🎂 Cumpleaños (automática)' : n.audience) +
+          '</td><td><b>' + esc(n.header) + '</b>' +
+          (n.automatic ? ' <span class="pill gris">automática</span>' : '') +
+          '<br>' + esc(n.body) +
           '</td><td>' + n.recipients + '</td></tr>').join('') + '</table>'
       : '<p class="meta">Todavía no mandas avisos.</p>';
   } catch (e) { errorPanel(e.message); }
@@ -700,6 +716,9 @@ async function cargarConfig() {
     $('cfg-vigencia').value = config.expiryMonths;
     $('cfg-dobles').value = config.doublePointsUntil || '';
     $('cfg-avisos').value = config.noticeMonthlyLimit;
+    $('cfg-cumple-activo').checked = config.birthdayGreetingsEnabled !== false;
+    $('cfg-cumple-titulo').value = config.birthdayHeader || '';
+    $('cfg-cumple-texto').value = config.birthdayBody || '';
   } catch (e) { /* se reintenta al abrir la pestaña */ }
 }
 $('form-config').onsubmit = async (ev) => {
@@ -716,6 +735,9 @@ $('form-config').onsubmit = async (ev) => {
         expiryMonths: Number($('cfg-vigencia').value),
         doublePointsUntil: $('cfg-dobles').value || null,
         noticeMonthlyLimit: Number($('cfg-avisos').value),
+        birthdayGreetingsEnabled: $('cfg-cumple-activo').checked,
+        birthdayHeader: $('cfg-cumple-titulo').value,
+        birthdayBody: $('cfg-cumple-texto').value,
       }),
     });
     okPanel('Configuración guardada.');
