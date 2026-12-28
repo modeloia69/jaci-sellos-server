@@ -1,8 +1,8 @@
 'use strict';
 /*
- * JaCi Sellos - app completa con dos interfaces separadas:
+ * JaCi Puntos - app completa con dos interfaces separadas:
  * - Cliente en `/` y panel del equipo en `/panel` (lib/app.js), con
- *   clientes/sellos en Postgres de Neon (DATABASE_URL; sin ella, memoria
+ *   clientes/puntos en Postgres de Neon (DATABASE_URL; sin ella, memoria
  *   temporal solo para pruebas locales).
  * - Puente con Google Wallet: crea/actualiza el objeto de fidelidad y
  *   genera el enlace «Guardar en Google Wallet». Los endpoints
@@ -149,16 +149,24 @@ function objectIdFor(customerId) {
 }
 
 function loyaltyObjectBody(input, { includeClass = true } = {}) {
-  const stamps = Number(input.stamps);
-  const goalStamps = Number(input.goalStamps);
+  // JaCi Puntos: «64 pts · te faltan 36». Los campos stamps/goalStamps
+  // se siguen aceptando por compatibilidad de /wallet/*.
+  const esPuntos = input.points !== undefined && input.points !== null;
+  const saldo = Number(esPuntos ? input.points : input.stamps);
+  const meta = Number(esPuntos ? input.goalPoints : input.goalStamps);
+  const balance = esPuntos
+    ? (saldo >= meta
+        ? `${saldo} pts · ¡premio listo!`
+        : `${saldo} pts · te faltan ${meta - (saldo % meta)}`)
+    : `${saldo} de ${meta}`;
   const body = {
     id: objectIdFor(input.customerId),
     state: 'ACTIVE',
     accountId: String(input.code),
     accountName: String(input.name),
     loyaltyPoints: {
-      label: 'Sellos',
-      balance: { string: `${stamps} de ${goalStamps}` },
+      label: esPuntos ? 'Puntos' : 'Sellos',
+      balance: { string: balance },
     },
     barcode: {
       type: 'QR_CODE',
@@ -282,16 +290,19 @@ function requireFields(input, fields) {
   }
 }
 function validateCardInput(input) {
-  requireFields(input, ['customerId', 'name', 'code', 'stamps', 'goalStamps']);
-  if (!Number.isFinite(Number(input.stamps)) || Number(input.stamps) < 0 ||
-      !Number.isFinite(Number(input.goalStamps)) || Number(input.goalStamps) < 1) {
-    const e = new Error('stamps/goalStamps invalidos');
-    e.status = 400; e.code = 'invalid_stamps';
+  requireFields(input, ['customerId', 'name', 'code']);
+  const esPuntos = input.points !== undefined && input.points !== null;
+  const saldo = Number(esPuntos ? input.points : input.stamps);
+  const meta = Number(esPuntos ? input.goalPoints : input.goalStamps);
+  if (!Number.isFinite(saldo) || saldo < 0 ||
+      !Number.isFinite(meta) || meta < 1) {
+    const e = new Error('points/goalPoints invalidos');
+    e.status = 400; e.code = 'invalid_points';
     throw e;
   }
 }
 
-// ---------- App JaCi Sellos (cliente `/` + panel `/panel`) ----------
+// ---------- App JaCi Puntos (cliente `/` + panel `/panel`) ----------
 const { createApp } = require('./lib/app');
 const app = createApp({ upsertObject, addMessage, saveUrlFor });
 
@@ -346,7 +357,7 @@ const server = http.createServer(async (req, res) => {
           loyaltyObjectBody(input, { includeClass: false }));
         if (!patched.ok) throw googleError(patched, 'actualizar la tarjeta');
         if (input.message) {
-          const header = input.message.header || 'JaCi Sellos';
+          const header = input.message.header || 'JaCi Puntos';
           const bodyText = input.message.body || String(input.message);
           await addMessage(input.customerId, header, bodyText);
         }
