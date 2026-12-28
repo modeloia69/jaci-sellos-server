@@ -12,7 +12,7 @@
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fffdf4;color:var(--negro)}
   main{max-width:480px;margin:0 auto;padding:20px 16px 48px}
   header{text-align:center;padding:12px 0 4px}
-  header img{width:96px;height:96px;border-radius:22px}
+  header img{width:130px;height:auto}
   h1{font-size:28px;margin:10px 0 2px;letter-spacing:.5px}
   .slogan{color:var(--gris);font-style:italic;margin:0 0 6px}
   .regla{background:var(--amarillo);border-radius:16px;padding:14px 16px;font-weight:600;text-align:center;margin:14px 0}
@@ -33,9 +33,9 @@
   .tarjeta .codigo{font-family:ui-monospace,monospace;font-weight:700;letter-spacing:1px}
   .sellos{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
   .sello{width:52px;height:52px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;border:2px dashed rgba(0,0,0,.35)}
-  .sello img{width:38px;height:38px;border-radius:50%;opacity:.18;filter:grayscale(1)}
+  .sello img{width:42px;height:42px;object-fit:contain;opacity:.18}
   .sello.lleno{border:2px solid var(--negro)}
-  .sello.lleno img{opacity:1;filter:none}
+  .sello.lleno img{opacity:1}
   .premio{font-weight:700;margin-top:8px}
   .qr{text-align:center;margin:16px 0 4px}
   .qr canvas,.qr img{width:180px;height:180px}
@@ -50,7 +50,7 @@
 <body>
 <main>
   <header>
-    <img src="/logo.png" alt="JaCi">
+    <img src="/logo-transparente.png" alt="JaCi">
     <h1>JaCi Sellos</h1>
     <p class="slogan">Tu idea, tal como la imaginaste</p>
   </header>
@@ -158,7 +158,7 @@ function pintarTarjeta(c) {
   for (let i = 0; i < meta; i++) {
     const d = document.createElement('div');
     d.className = 'sello' + (i < c.stamps ? ' lleno' : '');
-    d.innerHTML = '<img src="/logo.png" alt="">';
+    d.innerHTML = '<img src="/abeja.png" alt="">';
     sellos.appendChild(d);
   }
   let texto = c.stamps + ' de ' + meta + ' sellos';
