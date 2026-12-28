@@ -45,6 +45,9 @@
   .qr svg{width:280px;height:280px}
   .oculto{display:none}
   .pin{font-size:26px;text-align:center;letter-spacing:8px}
+  .escaner{margin-top:14px;border:2px solid var(--negro);border-radius:16px;padding:14px;background:#fffdf0}
+  .escaner video{width:100%;max-height:60vh;border-radius:12px;background:#000;object-fit:cover}
+  .escaner .meta{margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -103,7 +106,14 @@
 
     <section class="card" data-seccion="sellar">
       <h2>Sellar a un cliente</h2>
-      <label for="buscar">Busca por código, teléfono o nombre</label>
+      <p><button class="btn" id="btn-escanear" type="button" style="width:100%">📷 Escanear QR del cliente</button></p>
+      <div class="escaner oculto" id="escaner">
+        <video id="escaner-video" playsinline muted></video>
+        <canvas id="escaner-canvas" class="oculto"></canvas>
+        <p class="meta" id="escaner-estado">Apunta la cámara al código QR de la tarjeta del cliente.</p>
+        <p><button class="btn suave" id="btn-cerrar-escaner" type="button" style="width:100%">Cerrar escáner</button></p>
+      </div>
+      <label for="buscar">O busca por código, teléfono o nombre</label>
       <div class="fila">
         <input id="buscar" placeholder="JACI-XXXXXX, 983… o nombre" autocomplete="off">
         <button class="btn negro" id="btn-buscar" type="button" style="flex:0 0 auto">Buscar</button>
@@ -197,6 +207,8 @@
 
 <script src="/qrcode.js"></script>
 <script src="/qrcode-utf8.js"></script>
+<script src="/qr-codigo.js"></script>
+<script src="/jsQR.js"></script>
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
@@ -273,6 +285,7 @@ $('form-pin').onsubmit = async (ev) => {
 };
 
 $('btn-salir').onclick = async () => {
+  if (typeof detenerEscaner === 'function') detenerEscaner();
   await api('/api/panel/logout', { method: 'POST', body: '{}' }).catch(() => {});
   location.reload();
 };
@@ -280,6 +293,7 @@ $('btn-salir').onclick = async () => {
 $('tabs').addEventListener('click', (ev) => {
   const btn = ev.target.closest('button[data-tab]');
   if (!btn) return;
+  if (typeof detenerEscaner === 'function') detenerEscaner();
   document.querySelectorAll('#tabs button[data-tab]').forEach((b) =>
     b.classList.toggle('activo', b === btn));
   document.querySelectorAll('[data-seccion]').forEach((s) =>
@@ -355,6 +369,131 @@ async function buscar() {
 }
 $('btn-buscar').onclick = buscar;
 $('buscar').addEventListener('input', () => { clearTimeout(window._bt); window._bt = setTimeout(buscar, 350); });
+
+// ---- Escáner QR del cliente ----
+// El QR de la tarjeta codifica el código pelón JACI-XXXXXX (ver
+// qr-codigo.js). BarcodeDetector nativo si existe; si no, jsQR local.
+// La cámara exige HTTPS (en Render lo hay) o localhost.
+let escanerStream = null;
+let escanerActivo = false;
+let escanerUltimoAjeno = '';
+let escanerUltimoAjenoEn = 0;
+
+function estadoEscaner(msg) { $('escaner-estado').textContent = msg; }
+
+function detenerEscaner() {
+  escanerActivo = false;
+  if (escanerStream) {
+    escanerStream.getTracks().forEach((t) => t.stop());
+    escanerStream = null;
+  }
+  const video = $('escaner-video');
+  if (video) video.srcObject = null;
+  $('escaner').classList.add('oculto');
+  $('btn-escanear').disabled = false;
+}
+
+function qrLeido(texto) {
+  const codigo = window.JaciQR ? JaciQR.codigoDesdeQR(texto) : null;
+  if (!codigo) {
+    const ahora = Date.now();
+    if (texto !== escanerUltimoAjeno || ahora - escanerUltimoAjenoEn > 3000) {
+      escanerUltimoAjeno = texto;
+      escanerUltimoAjenoEn = ahora;
+      estadoEscaner('Ese QR no es de una tarjeta JaCi. Apunta al código de la tarjeta del cliente, o búscalo por código, teléfono o nombre.');
+    }
+    return;
+  }
+  detenerEscaner();
+  $('buscar').value = codigo;
+  okPanel('Código leído: ' + codigo + '. Cliente listo para sellar.');
+  buscar();
+}
+
+async function leerConBarcodeDetector(detector, video) {
+  while (escanerActivo) {
+    try {
+      const codigos = await detector.detect(video);
+      if (codigos && codigos.length && codigos[0].rawValue) {
+        qrLeido(codigos[0].rawValue);
+        if (!escanerActivo) return;
+      }
+    } catch (e) { /* cuadro no legible: seguir intentando */ }
+    await new Promise((r) => setTimeout(r, 200));
+  }
+}
+
+function leerConJsQR(video) {
+  const canvas = $('escaner-canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const paso = () => {
+    if (!escanerActivo) return;
+    if (video.readyState >= video.HAVE_ENOUGH_DATA && video.videoWidth) {
+      // Se reduce el cuadro para que jsQR responda rápido en el celular.
+      const escala = Math.min(1, 720 / video.videoWidth);
+      canvas.width = Math.round(video.videoWidth * escala);
+      canvas.height = Math.round(video.videoHeight * escala);
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      try {
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const leido = window.jsQR
+          ? jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' })
+          : null;
+        if (leido && leido.data) qrLeido(leido.data);
+      } catch (e) { /* cuadro no legible: seguir intentando */ }
+    }
+    if (escanerActivo) setTimeout(() => requestAnimationFrame(paso), 150);
+  };
+  requestAnimationFrame(paso);
+}
+
+async function abrirEscaner() {
+  if (escanerActivo) return;
+  aviso('error-panel', ''); aviso('ok-panel', '');
+  if (!window.isSecureContext || !navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia) {
+    errorPanel('Este navegador no deja usar la cámara aquí. El escáner necesita el enlace seguro (https). Mientras tanto busca al cliente por código, teléfono o nombre.');
+    return;
+  }
+  $('btn-escanear').disabled = true;
+  $('escaner').classList.remove('oculto');
+  estadoEscaner('Abriendo la cámara…');
+  try {
+    escanerStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } },
+      audio: false,
+    });
+  } catch (e) {
+    detenerEscaner();
+    if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) {
+      errorPanel('No diste permiso de cámara. Toca «Escanear QR del cliente» otra vez y acepta el permiso, o busca al cliente por código, teléfono o nombre.');
+    } else if (e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError')) {
+      errorPanel('No se encontró cámara en este equipo. Busca al cliente por código, teléfono o nombre.');
+    } else if (e && e.name === 'NotReadableError') {
+      errorPanel('La cámara está ocupada por otra app. Ciérrala y vuelve a intentar, o busca al cliente por código, teléfono o nombre.');
+    } else {
+      errorPanel('No se pudo abrir la cámara. Busca al cliente por código, teléfono o nombre.');
+    }
+    return;
+  }
+  const video = $('escaner-video');
+  video.srcObject = escanerStream;
+  try { await video.play(); } catch (e) { /* algunos navegadores piden toque; el video ya está visible */ }
+  escanerActivo = true;
+  estadoEscaner('Apunta la cámara al código QR de la tarjeta del cliente.');
+  if ('BarcodeDetector' in window) {
+    try {
+      const formatos = await BarcodeDetector.getSupportedFormats();
+      if (formatos.includes('qr_code')) {
+        leerConBarcodeDetector(new BarcodeDetector({ formats: ['qr_code'] }), video);
+        return;
+      }
+    } catch (e) { /* cae al respaldo jsQR */ }
+  }
+  leerConJsQR(video);
+}
+$('btn-escanear').onclick = abrirEscaner;
+$('btn-cerrar-escaner').onclick = detenerEscaner;
 
 async function cargarClientes() {
   try {
