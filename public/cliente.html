@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JaCi Sellos — Tu tarjeta</title>
+<title>JaCi Puntos — Tu tarjeta</title>
 <meta name="theme-color" content="#F5C200">
 <link rel="icon" href="/logo.png">
 <style>
@@ -31,11 +31,12 @@
   .tarjeta{background:linear-gradient(135deg,#ffd83d,var(--amarillo));border-radius:22px;padding:20px;color:var(--negro)}
   .tarjeta .nombre{font-size:22px;font-weight:800}
   .tarjeta .codigo{font-family:ui-monospace,monospace;font-weight:700;letter-spacing:1px}
-  .sellos{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 6px}
-  .sello{width:52px;height:52px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;border:2px dashed rgba(0,0,0,.35)}
-  .sello img{width:42px;height:42px;object-fit:contain;opacity:.18}
-  .sello.lleno{border:2px solid var(--negro)}
-  .sello.lleno img{opacity:1}
+  .puntos-fila{display:flex;align-items:center;gap:14px;margin:14px 0 4px}
+  .puntos-fila img{width:64px;height:64px;object-fit:contain}
+  .puntos-num{font-size:48px;font-weight:900;line-height:1}
+  .puntos-lab{font-weight:700}
+  .barra{height:14px;background:rgba(0,0,0,.18);border-radius:999px;overflow:hidden;margin:14px 0 6px}
+  .barra div{height:100%;background:var(--negro);border-radius:999px;transition:width .4s}
   .premio{font-weight:700;margin-top:8px}
   .qr{text-align:center;margin:16px 0 4px}
   .qr canvas,.qr img{width:180px;height:180px}
@@ -51,11 +52,11 @@
 <main>
   <header>
     <img src="/logo-transparente.png" alt="JaCi">
-    <h1>JaCi Sellos</h1>
+    <h1>JaCi Puntos</h1>
     <p class="slogan">Tu idea, tal como la imaginaste</p>
   </header>
 
-  <div class="regla" id="regla">Cargando tu programa de sellos…</div>
+  <div class="regla" id="regla">Cargando JaCi Puntos…</div>
 
   <!-- Registro / reingreso -->
   <section class="card" id="vista-acceso">
@@ -90,20 +91,27 @@
     <div class="tarjeta">
       <div class="nombre" id="t-nombre"></div>
       <div class="codigo" id="t-codigo"></div>
-      <div class="sellos" id="t-sellos"></div>
+      <div class="puntos-fila">
+        <img src="/abeja.png" alt="">
+        <div>
+          <div class="puntos-num" id="t-puntos">0 pts</div>
+          <div class="puntos-lab" id="t-faltan"></div>
+        </div>
+      </div>
+      <div class="barra"><div id="t-barra" style="width:0%"></div></div>
       <div class="premio" id="t-premio"></div>
     </div>
 
     <div class="card">
       <div class="qr" id="t-qr"></div>
-      <p style="text-align:center;color:var(--gris);margin:4px 0 0">Muestra este código en JaCi para juntar tus sellos.</p>
+      <p style="text-align:center;color:var(--gris);margin:4px 0 0">Muestra este código en JaCi para sumar tus puntos en cada compra.</p>
       <button class="btn negro" id="btn-wallet" type="button">Añadir a Google Wallet</button>
       <div class="error" id="error-wallet"></div>
       <div class="ok" id="ok-wallet"></div>
       <p class="volver"><b>¿Cómo vuelves a tu tarjeta?</b> En Android guárdala en Google Wallet
       con el botón de arriba. En iPhone agrega esta página a tu pantalla de inicio o guarda el enlace.
       Si lo pierdes, entra desde este mismo enlace en «Ya tengo mi tarjeta» con tu teléfono y tu código:
-      tus sellos no se pierden.</p>
+      tus puntos no se pierden.</p>
     </div>
 
     <div id="t-avisos"></div>
@@ -152,24 +160,24 @@ function pintarTarjeta(c) {
   $('vista-tarjeta').classList.remove('oculto');
   $('t-nombre').textContent = c.name;
   $('t-codigo').textContent = c.code;
-  const meta = config ? config.goalStamps : 5;
-  const sellos = $('t-sellos');
-  sellos.innerHTML = '';
-  for (let i = 0; i < meta; i++) {
-    const d = document.createElement('div');
-    d.className = 'sello' + (i < c.stamps ? ' lleno' : '');
-    d.innerHTML = '<img src="/abeja.png" alt="">';
-    sellos.appendChild(d);
-  }
-  let texto = c.stamps + ' de ' + meta + ' sellos';
+  const meta = config ? config.goalPoints : 100;
+  const puntos = c.points || 0;
+  $('t-puntos').textContent = puntos + ' pts';
+  const avance = puntos % meta;
+  $('t-barra').style.width = (puntos >= meta ? 100 : Math.round(avance / meta * 100)) + '%';
+  let texto;
   if (c.rewardsAvailable > 0) {
-    texto += ' · ¡Tienes ' + c.rewardsAvailable + ' premio' +
-      (c.rewardsAvailable > 1 ? 's' : '') + ' listo' +
-      (c.rewardsAvailable > 1 ? 's' : '') + ' para canjear en JaCi!';
-  } else if (config) {
-    const faltan = meta - c.stamps;
-    texto += ' · Te falta' + (faltan === 1 ? '' : 'n') + ' ' + faltan +
-      ' para tu ' + config.rewardText.toLowerCase();
+    $('t-faltan').textContent = '¡Premio listo para canjear!';
+    texto = 'Elige en JaCi: ' + (config ? config.rewardText : 'taza personalizada gratis') +
+      ' o ' + (config ? config.discountText : '$50 de descuento') +
+      (c.rewardsAvailable > 1 ? ' (tienes ' + c.rewardsAvailable + ' premios)' : '') +
+      '. Tus puntos extra se quedan.';
+  } else {
+    const faltan = meta - avance;
+    $('t-faltan').textContent = 'Te faltan ' + faltan + ' para tu premio';
+    texto = 'A los ' + meta + ' puntos eliges: ' +
+      (config ? config.rewardText : 'taza personalizada gratis') + ' o ' +
+      (config ? config.discountText : '$50 de descuento') + '.';
   }
   $('t-premio').textContent = texto;
   dibujarQR($('t-qr'), c.code);
@@ -190,11 +198,14 @@ async function cargar() {
   try {
     config = await api('/api/config');
     $('regla').textContent =
-      '1 sello por pedido desde $' + config.minPurchase + ' MXN · Junta ' +
-      config.goalStamps + ' sellos y llévate: ' + config.rewardText +
-      (config.welcomeStamp ? ' · ¡El primero va de bienvenida!' : '');
+      '1 punto por cada $' + config.pesosPerPoint + ' de compra, sin mínimo · ' +
+      config.goalPoints + ' puntos = ' + config.rewardText + ' o ' +
+      config.discountText +
+      (config.welcomePoints > 0
+        ? ' · Empiezas con ' + config.welcomePoints + ' puntos de bienvenida' : '') +
+      (config.doublePointsActive ? ' · ¡Hoy puntos dobles x2!' : '');
   } catch (e) {
-    $('regla').textContent = 'Junta sellos en JaCi y gana tu premio.';
+    $('regla').textContent = '1 punto por cada $10 · 100 puntos = taza gratis o $50 de descuento.';
   }
   try {
     const me = await api('/api/me');

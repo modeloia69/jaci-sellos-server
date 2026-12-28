@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panel JaCi Sellos</title>
+<title>Panel JaCi Puntos</title>
 <meta name="theme-color" content="#111111">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/logo.png">
@@ -55,7 +55,7 @@
   <header>
     <img src="/logo-transparente.png" alt="JaCi">
     <div>
-      <h1>Panel JaCi Sellos</h1>
+      <h1>Panel JaCi Puntos</h1>
       <div class="sub" id="quien">Solo para el equipo de JaCi</div>
     </div>
   </header>
@@ -92,7 +92,7 @@
   <!-- Panel -->
   <div id="vista-panel" class="oculto">
     <nav class="tabs" id="tabs">
-      <button data-tab="sellar" class="activo" type="button">Sellar</button>
+      <button data-tab="sellar" class="activo" type="button">Sumar puntos</button>
       <button data-tab="clientes" type="button">Clientes</button>
       <button data-tab="avisos" type="button">Avisos</button>
       <button data-tab="stats" type="button">Estadísticas</button>
@@ -105,7 +105,8 @@
     <div class="ok" id="ok-panel"></div>
 
     <section class="card" data-seccion="sellar">
-      <h2>Sellar a un cliente</h2>
+      <h2>Sumar puntos a un cliente</h2>
+      <p class="meta" id="regla-puntos"></p>
       <p><button class="btn" id="btn-escanear" type="button" style="width:100%">📷 Escanear QR del cliente</button></p>
       <div class="escaner oculto" id="escaner">
         <video id="escaner-video" playsinline muted></video>
@@ -137,7 +138,7 @@
         <label for="aviso-audiencia">¿A quién?</label>
         <select id="aviso-audiencia">
           <option value="all">Todos los clientes</option>
-          <option value="near">Cerca del premio (les falta 1 sello)</option>
+          <option value="near">Cerca del premio (80 puntos o más)</option>
           <option value="inactive">Sin venir en 30 días</option>
           <option value="birthday">Cumpleaños este mes</option>
         </select>
@@ -145,7 +146,7 @@
         <input id="aviso-titulo" maxlength="80" required placeholder="¡Ya casi!">
         <label for="aviso-texto">Mensaje</label>
         <textarea id="aviso-texto" rows="3" maxlength="300" required
-          placeholder="Te falta 1 sello para tu taza gratis. ¡Te esperamos en JaCi!"></textarea>
+          placeholder="Te faltan pocos puntos para tu premio. ¡Te esperamos en JaCi!"></textarea>
         <p><button class="btn" type="submit">Enviar aviso</button></p>
       </form>
       <h3>Avisos enviados</h3>
@@ -154,13 +155,13 @@
 
     <section class="oculto" data-seccion="stats">
       <div class="stats" id="stats-grid"></div>
-      <div class="card"><h3>Sellos por día (14 días)</h3><div id="stats-dias"></div></div>
-      <div class="card"><h3>Sellos por persona del equipo</h3><div id="stats-equipo"></div></div>
+      <div class="card"><h3>Puntos sumados por día (14 días)</h3><div id="stats-dias"></div></div>
+      <div class="card"><h3>Puntos por persona del equipo</h3><div id="stats-equipo"></div></div>
     </section>
 
     <section class="card oculto" data-seccion="qr">
       <h2>QR de mostrador</h2>
-      <p class="meta">Este QR lleva a tus clientes a crear su tarjeta. Imprímelo y ponlo en el mostrador.</p>
+      <p class="meta">Este QR lleva a tus clientes a crear su tarjeta JaCi Puntos. Imprímelo y ponlo en el mostrador.</p>
       <div class="qr" id="qr-mostrador"></div>
       <p style="text-align:center"><b id="qr-url"></b></p>
       <p style="text-align:center">
@@ -184,19 +185,20 @@
     <section class="card oculto" data-seccion="config">
       <h2>Configuración del programa</h2>
       <form id="form-config">
-        <label for="cfg-meta">Sellos para el premio</label>
-        <input id="cfg-meta" type="number" min="1" max="30" required>
-        <label for="cfg-premio">Premio</label>
+        <label for="cfg-pesos">Pesos por punto (1 punto por cada $…)</label>
+        <input id="cfg-pesos" type="number" min="1" max="1000" required>
+        <label for="cfg-meta">Puntos para el premio</label>
+        <input id="cfg-meta" type="number" min="1" max="100000" required>
+        <label for="cfg-premio">Premio 1 (taza)</label>
         <input id="cfg-premio" maxlength="120" required>
-        <label for="cfg-minimo">Compra mínima por sello (MXN)</label>
-        <input id="cfg-minimo" type="number" min="0" max="100000" required>
-        <label for="cfg-espera">Espera entre sellos (horas)</label>
-        <input id="cfg-espera" type="number" min="0" max="720" required>
-        <label for="cfg-bienvenida">Sello de bienvenida</label>
-        <select id="cfg-bienvenida">
-          <option value="true">Activado</option>
-          <option value="false">Desactivado</option>
-        </select>
+        <label for="cfg-descuento">Premio 2 (descuento)</label>
+        <input id="cfg-descuento" maxlength="120" required>
+        <label for="cfg-bienvenida">Puntos de bienvenida al registrarse</label>
+        <input id="cfg-bienvenida" type="number" min="0" max="10000" required>
+        <label for="cfg-vigencia">Vigencia de los puntos (meses)</label>
+        <input id="cfg-vigencia" type="number" min="1" max="120" required>
+        <label for="cfg-dobles">Promo puntos dobles x2 hasta (vacío = apagada)</label>
+        <input id="cfg-dobles" type="date">
         <label for="cfg-avisos">Avisos máximos por mes</label>
         <input id="cfg-avisos" type="number" min="0" max="31" required>
         <p><button class="btn" type="submit">Guardar configuración</button></p>
@@ -306,16 +308,23 @@ $('tabs').addEventListener('click', (ev) => {
   if (btn.dataset.tab === 'config') cargarConfig();
 });
 
+function puntosDeMonto(monto) {
+  if (!config || !(monto > 0)) return 0;
+  const base = Math.max(1, Math.floor(monto / config.pesosPerPoint));
+  return config.doublePointsActive ? base * 2 : base;
+}
+
 function tarjetaCliente(c, conAcciones) {
-  const meta = config ? config.goalStamps : 5;
+  const meta = config ? config.goalPoints : 100;
   const div = document.createElement('div');
   div.className = 'cliente';
   div.innerHTML =
     '<b>' + esc(c.name) + '</b> ' +
     (c.isDemo ? '<span class="pill gris">prueba</span> ' : '') +
-    '<span class="pill">' + c.stamps + ' de ' + meta + ' sellos</span> ' +
+    '<span class="pill">' + c.points + ' pts</span> ' +
     (c.rewardsAvailable > 0
-      ? '<span class="pill">' + c.rewardsAvailable + ' premio(s) listo(s)</span>' : '') +
+      ? '<span class="pill">¡premio listo!</span>'
+      : '<span class="pill gris">le faltan ' + c.pointsToReward + '</span>') +
     '<div class="meta">Código ' + esc(c.code) + ' · Tel. ' + esc(c.phone) +
     (c.birthday ? ' · Cumpleaños ' + esc(c.birthday) : '') +
     (c.walletSaved ? ' · Google Wallet ✓' : '') + '</div>';
@@ -324,24 +333,49 @@ function tarjetaCliente(c, conAcciones) {
     fila.className = 'fila';
     fila.style.marginTop = '10px';
     const monto = document.createElement('input');
-    monto.type = 'number'; monto.min = '0'; monto.placeholder = 'Monto del pedido $';
+    monto.type = 'number'; monto.min = '0'; monto.placeholder = 'Monto de la compra $';
     monto.style.flex = '1';
-    const bSellar = document.createElement('button');
-    bSellar.className = 'btn'; bSellar.textContent = 'Sellar';
-    bSellar.onclick = () => accion('/api/panel/stamp',
+    const bSumar = document.createElement('button');
+    bSumar.className = 'btn'; bSumar.textContent = 'Sumar puntos';
+    const previa = document.createElement('div');
+    previa.className = 'meta';
+    monto.addEventListener('input', () => {
+      const pts = puntosDeMonto(Number(monto.value));
+      previa.textContent = pts
+        ? 'Esta compra suma ' + pts + ' puntos' +
+          (config && config.doublePointsActive ? ' (promo x2 activa)' : '') + '.'
+        : '';
+      bSumar.textContent = pts ? 'Sumar ' + pts + ' pts' : 'Sumar puntos';
+    });
+    bSumar.onclick = () => accion('/api/panel/points',
       { customerId: c.id, amount: monto.value ? Number(monto.value) : null },
-      'Sello agregado a ' + c.name + '.');
+      'Puntos sumados a ' + c.name + '.');
     const bAnular = document.createElement('button');
-    bAnular.className = 'btn suave'; bAnular.textContent = 'Anular último sello';
+    bAnular.className = 'btn suave'; bAnular.textContent = 'Anular última suma';
     bAnular.onclick = () => accion('/api/panel/undo', { customerId: c.id },
-      'Último sello de ' + c.name + ' anulado.');
-    const bCanjear = document.createElement('button');
-    bCanjear.className = 'btn negro'; bCanjear.textContent = 'Canjear premio';
-    bCanjear.disabled = !(c.rewardsAvailable > 0);
-    bCanjear.onclick = () => accion('/api/panel/redeem', { customerId: c.id },
-      'Premio entregado a ' + c.name + '.');
-    fila.append(monto, bSellar, bAnular, bCanjear);
+      'Última suma de puntos de ' + c.name + ' anulada.');
+    fila.append(monto, bSumar, bAnular);
     div.appendChild(fila);
+    div.appendChild(previa);
+    const filaCanje = document.createElement('div');
+    filaCanje.className = 'fila';
+    filaCanje.style.marginTop = '8px';
+    const bTaza = document.createElement('button');
+    bTaza.className = 'btn negro';
+    bTaza.textContent = 'Canjear: ' + (config ? config.rewardText : 'taza gratis');
+    bTaza.disabled = !(c.points >= meta);
+    bTaza.onclick = () => accion('/api/panel/redeem',
+      { customerId: c.id, reward: 'taza' },
+      'Premio entregado a ' + c.name + ': ' + (config ? config.rewardText : 'taza') + '.');
+    const bDesc = document.createElement('button');
+    bDesc.className = 'btn negro';
+    bDesc.textContent = 'Canjear: ' + (config ? config.discountText : '$50 de descuento');
+    bDesc.disabled = !(c.points >= meta);
+    bDesc.onclick = () => accion('/api/panel/redeem',
+      { customerId: c.id, reward: 'descuento' },
+      'Premio entregado a ' + c.name + ': ' + (config ? config.discountText : 'descuento') + '.');
+    filaCanje.append(bTaza, bDesc);
+    div.appendChild(filaCanje);
   }
   return div;
 }
@@ -406,7 +440,7 @@ function qrLeido(texto) {
   }
   detenerEscaner();
   $('buscar').value = codigo;
-  okPanel('Código leído: ' + codigo + '. Cliente listo para sellar.');
+  okPanel('Código leído: ' + codigo + '. Cliente listo para sumar puntos.');
   buscar();
 }
 
@@ -565,8 +599,8 @@ async function cargarStats() {
     const s = await api('/api/panel/stats');
     const datos = [
       ['Clientes', s.totalCustomers],
-      ['Sellos hoy', s.stampsToday],
-      ['Sellos 7 días', s.stampsWeek],
+      ['Puntos hoy', s.pointsToday],
+      ['Puntos 7 días', s.pointsWeek],
       ['Premios listos', s.rewardsReady],
       ['Canjes totales', s.totalRedeems],
       ['Cerca del premio', s.nearReward],
@@ -575,11 +609,11 @@ async function cargarStats() {
     ];
     $('stats-grid').innerHTML = datos.map(([t, n]) =>
       '<div class="stat"><div class="num">' + n + '</div><div class="meta">' + t + '</div></div>').join('');
-    $('stats-dias').innerHTML = '<table><tr><th>Día</th><th>Sellos</th></tr>' +
-      s.byDay.map((d) => '<tr><td>' + esc(d.day) + '</td><td>' + d.stamps + '</td></tr>').join('') + '</table>';
+    $('stats-dias').innerHTML = '<table><tr><th>Día</th><th>Puntos</th></tr>' +
+      s.byDay.map((d) => '<tr><td>' + esc(d.day) + '</td><td>' + d.points + '</td></tr>').join('') + '</table>';
     $('stats-equipo').innerHTML = s.byActor.length
-      ? '<table><tr><th>Persona</th><th>Sellos</th><th>Canjes</th></tr>' +
-        s.byActor.map((a) => '<tr><td>' + esc(a.actor) + '</td><td>' + a.stamps +
+      ? '<table><tr><th>Persona</th><th>Puntos</th><th>Canjes</th></tr>' +
+        s.byActor.map((a) => '<tr><td>' + esc(a.actor) + '</td><td>' + a.points +
           '</td><td>' + a.redeems + '</td></tr>').join('') + '</table>'
       : '<p class="meta">Sin movimientos todavía.</p>';
   } catch (e) { errorPanel(e.message); }
@@ -607,7 +641,7 @@ $('btn-descargar-qr').onclick = () => {
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 900, 900);
     ctx.drawImage(img, 0, 0, 900, 900);
     const a = document.createElement('a');
-    a.download = 'jaci-sellos-qr-mostrador.png';
+    a.download = 'jaci-puntos-qr-mostrador.png';
     a.href = canvas.toDataURL('image/png');
     a.click();
   };
@@ -651,11 +685,20 @@ $('form-equipo').onsubmit = async (ev) => {
 async function cargarConfig() {
   try {
     config = await api('/api/config');
-    $('cfg-meta').value = config.goalStamps;
+    $('regla-puntos').textContent =
+      '1 punto por cada $' + config.pesosPerPoint + ' de compra, sin mínimo. ' +
+      config.goalPoints + ' puntos = ' + config.rewardText + ' o ' +
+      config.discountText + '.' +
+      (config.doublePointsActive
+        ? ' Promo puntos dobles x2 activa hasta el ' + config.doublePointsUntil + '.'
+        : '');
+    $('cfg-pesos').value = config.pesosPerPoint;
+    $('cfg-meta').value = config.goalPoints;
     $('cfg-premio').value = config.rewardText;
-    $('cfg-minimo').value = config.minPurchase;
-    $('cfg-espera').value = config.waitHours;
-    $('cfg-bienvenida').value = String(config.welcomeStamp);
+    $('cfg-descuento').value = config.discountText;
+    $('cfg-bienvenida').value = config.welcomePoints;
+    $('cfg-vigencia').value = config.expiryMonths;
+    $('cfg-dobles').value = config.doublePointsUntil || '';
     $('cfg-avisos').value = config.noticeMonthlyLimit;
   } catch (e) { /* se reintenta al abrir la pestaña */ }
 }
@@ -665,15 +708,18 @@ $('form-config').onsubmit = async (ev) => {
     config = await api('/api/panel/settings', {
       method: 'PUT',
       body: JSON.stringify({
-        goalStamps: Number($('cfg-meta').value),
+        pesosPerPoint: Number($('cfg-pesos').value),
+        goalPoints: Number($('cfg-meta').value),
         rewardText: $('cfg-premio').value,
-        minPurchase: Number($('cfg-minimo').value),
-        waitHours: Number($('cfg-espera').value),
-        welcomeStamp: $('cfg-bienvenida').value === 'true',
+        discountText: $('cfg-descuento').value,
+        welcomePoints: Number($('cfg-bienvenida').value),
+        expiryMonths: Number($('cfg-vigencia').value),
+        doublePointsUntil: $('cfg-dobles').value || null,
         noticeMonthlyLimit: Number($('cfg-avisos').value),
       }),
     });
     okPanel('Configuración guardada.');
+    cargarConfig();
   } catch (e) { errorPanel(e.message); }
 };
 
