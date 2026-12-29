@@ -8,7 +8,7 @@
  * - Nunca se cachean respuestas del panel ni acciones (POST): solo
  *   GET de cáscara y esos dos datos del cliente.
  */
-const CACHE = 'jaci-puntos-v2';
+const CACHE = 'jaci-puntos-v3';
 const DATOS = 'jaci-puntos-datos-v1';
 const CASCARA = [
   '/',

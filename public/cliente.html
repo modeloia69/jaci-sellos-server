@@ -54,7 +54,11 @@
   .qr{text-align:center;margin:16px 0 4px}
   .qr canvas,.qr img{width:180px;height:180px}
   .volver{color:var(--gris);font-size:14px;line-height:1.5}
-  .ayuda-instalar{font-size:17px;line-height:1.65;background:#fff8d6;border:2px solid var(--amarillo);border-radius:14px;padding:14px 16px;margin-top:12px;text-align:left}
+  .ayuda-instalar{font-size:18px;line-height:1.6;background:#fff8d6;border:2px solid var(--amarillo);border-radius:14px;padding:14px 16px;margin-top:12px;text-align:left}
+  .ayuda-instalar ol{margin:10px 0 4px;padding-left:26px}
+  .ayuda-instalar li{margin:8px 0}
+  .btn-copiar-enlace{display:block;width:100%;padding:14px;margin-top:14px;border:none;border-radius:12px;background:var(--negro);color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+  .copiado{display:block;text-align:center;font-weight:800;margin-top:10px;word-break:break-all}
   .aviso{border-left:5px solid var(--amarillo);padding:10px 14px;margin:10px 0;background:#fff;border-radius:0 12px 12px 0}
   .aviso b{display:block}
   footer{text-align:center;color:var(--gris);font-size:14px;margin-top:26px;line-height:1.6}
@@ -174,14 +178,14 @@
       <div class="qr" id="t-qr"></div>
       <p style="text-align:center;color:var(--gris);margin:4px 0 0">Muestra este código en JACI para sumar tus puntos en cada compra.</p>
       <button class="btn negro" id="btn-wallet" type="button">Añadir a Google Wallet</button>
-      <button class="btn" id="btn-instalar" type="button">📲 Instalar app JACI</button>
+      <button class="btn" id="btn-instalar" type="button">📲 Poner acceso directo JACI</button>
       <div class="ayuda-instalar oculto" id="ayuda-instalar"></div>
       <p class="volver oculto" id="aviso-sin-conexion">📴 Sin conexión: este es tu último saldo guardado
       y puede no estar actualizado. Al volver el internet se actualiza solo.</p>
       <div class="error" id="error-wallet"></div>
       <div class="ok" id="ok-wallet"></div>
-      <p class="volver"><b>¿Cómo vuelves a tu tarjeta?</b> Instala la app JACI con el botón de arriba
-      y queda en tu pantalla de inicio, como cualquier app. En Android también puedes guardarla en
+      <p class="volver"><b>¿Cómo vuelves a tu tarjeta?</b> Pon el acceso directo JACI con el botón de
+      arriba y queda el icono amarillo en tu pantalla de inicio. En Android también puedes guardarla en
       Google Wallet. Si lo pierdes, entra desde este mismo enlace en «Ya tengo mi tarjeta» con tu
       teléfono y tu PIN: tus puntos no se pierden.</p>
     </div>
