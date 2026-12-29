@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JACI Puntos — Tu tarjeta</title>
 <meta name="theme-color" content="#F5C200">
-<link rel="icon" href="/logo.png">
+<link rel="icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="JACI Puntos">
 <style>
   :root{--amarillo:#F5C200;--negro:#111;--gris:#555;--borde:#e5e0c8}
   *{box-sizing:border-box}
@@ -167,12 +173,17 @@
       <div class="qr" id="t-qr"></div>
       <p style="text-align:center;color:var(--gris);margin:4px 0 0">Muestra este código en JACI para sumar tus puntos en cada compra.</p>
       <button class="btn negro" id="btn-wallet" type="button">Añadir a Google Wallet</button>
+      <button class="btn" id="btn-instalar" type="button">📲 Instalar app JACI</button>
+      <p class="volver oculto" id="ayuda-instalar"><b>En iPhone:</b> toca <b>Compartir</b> (el cuadrito
+      con flecha) y luego <b>«Agregar a pantalla de inicio»</b>. Queda como app JACI Puntos, sin tienda.</p>
+      <p class="volver oculto" id="aviso-sin-conexion">📴 Sin conexión: este es tu último saldo guardado
+      y puede no estar actualizado. Al volver el internet se actualiza solo.</p>
       <div class="error" id="error-wallet"></div>
       <div class="ok" id="ok-wallet"></div>
-      <p class="volver"><b>¿Cómo vuelves a tu tarjeta?</b> En Android guárdala en Google Wallet
-      con el botón de arriba. En iPhone agrega esta página a tu pantalla de inicio o guarda el enlace.
-      Si lo pierdes, entra desde este mismo enlace en «Ya tengo mi tarjeta» con tu teléfono y tu PIN:
-      tus puntos no se pierden.</p>
+      <p class="volver"><b>¿Cómo vuelves a tu tarjeta?</b> Instala la app JACI con el botón de arriba
+      y queda en tu pantalla de inicio, como cualquier app. En Android también puedes guardarla en
+      Google Wallet. Si lo pierdes, entra desde este mismo enlace en «Ya tengo mi tarjeta» con tu
+      teléfono y tu PIN: tus puntos no se pierden.</p>
     </div>
 
     <div id="t-avisos"></div>
@@ -187,6 +198,7 @@
 
 <script src="/qrcode.js"></script>
 <script src="/qrcode-utf8.js"></script>
+<script src="/pwa.js"></script>
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
@@ -198,6 +210,7 @@ async function api(path, options) {
     ...options,
   });
   const data = await res.json().catch(() => ({}));
+  if (res.headers.get('x-jaci-desde-cache')) window._jaciDesdeCache = true;
   if (!res.ok) throw new Error(data.error || 'Algo salió mal, inténtalo otra vez.');
   return data;
 }
@@ -217,6 +230,9 @@ function dibujarQR(el, texto) {
 }
 
 function pintarTarjeta(c) {
+  try { localStorage.setItem('jaci-ultima-tarjeta', JSON.stringify(c)); } catch (e) {}
+  $('aviso-sin-conexion').classList.toggle('oculto',
+    !(window._jaciDesdeCache || !navigator.onLine));
   $('vista-acceso').classList.add('oculto');
   $('vista-tarjeta').classList.remove('oculto');
   $('t-nombre').textContent = c.name;
@@ -281,7 +297,13 @@ async function cargar() {
     const me = await api('/api/me');
     if (me.needsPin) mostrarCrearPin();
     else if (me.customer) pintarTarjeta(me.customer);
-  } catch (e) { /* sin sesión: se queda el acceso */ }
+  } catch (e) {
+    // Sin conexión: último saldo guardado en este teléfono, con aviso.
+    try {
+      const guardada = JSON.parse(localStorage.getItem('jaci-ultima-tarjeta') || 'null');
+      if (guardada) { window._jaciDesdeCache = true; pintarTarjeta(guardada); }
+    } catch (e2) { /* sin sesión: se queda el acceso */ }
+  }
 }
 
 $('tab-registro').onclick = () => {
@@ -454,10 +476,13 @@ $('btn-wallet').onclick = async () => {
 
 $('btn-salir').onclick = async () => {
   await api('/api/logout', { method: 'POST', body: '{}' }).catch(() => {});
+  try { localStorage.removeItem('jaci-ultima-tarjeta'); } catch (e) {}
   $('vista-tarjeta').classList.add('oculto');
   $('vista-acceso').classList.remove('oculto');
 };
 
+if (window.JaciPWA) JaciPWA.conectar($('btn-instalar'), $('ayuda-instalar'));
+window.addEventListener('online', () => { window._jaciDesdeCache = false; cargar(); });
 cargar();
 </script>
 </body>
