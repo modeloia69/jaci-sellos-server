@@ -19,14 +19,22 @@
     return typeof codigo === 'string' && RE_CODIGO.test(codigo.trim().toUpperCase());
   }
 
-  // Regla corta y sin datos de más, para que no haya errores:
-  // «1 punto por cada $10 · 100 pts = premio».
-  function reglaCorta(config) {
+  // Regla separada en dos líneas exactas y sin premio concreto:
+  // «1 punto por cada $10» / «100 Puntos = Tu premio».
+  // Decir solo «Tu premio» permite cambiar la recompensa en el panel
+  // sin reimprimir las tarjetas ya entregadas.
+  function reglaLineas(config) {
     var cfg = config || {};
     var pesos = cfg.pesosPerPoint != null ? cfg.pesosPerPoint : 10;
     var meta = cfg.goalPoints != null ? cfg.goalPoints : 100;
     var metaTxt = Number(meta).toLocaleString('es-MX');
-    return '1 punto por cada $' + pesos + ' · ' + metaTxt + ' pts = premio';
+    return [
+      '1 punto por cada $' + pesos,
+      metaTxt + ' Puntos = Tu premio',
+    ];
+  }
+  function reglaCorta(config) {
+    return reglaLineas(config).join('\n');
   }
 
   // Solo lo que se imprime. Si el cliente trae PIN/teléfono/cumpleaños,
@@ -43,6 +51,7 @@
       programa: 'JACI PUNTOS',
       redes: ['facebook', 'instagram', 'tiktok'],
       regla: reglaCorta(config),
+      reglaLineas: reglaLineas(config),
       anchoMm: ANCHO_MM,
       altoMm: ALTO_MM,
     };
@@ -84,6 +93,7 @@
     MODOS: MODOS,
     codigoValido: codigoValido,
     reglaCorta: reglaCorta,
+    reglaLineas: reglaLineas,
     datosTarjeta: datosTarjeta,
     planImpresion: planImpresion,
     pixeles300dpi: pixeles300dpi,

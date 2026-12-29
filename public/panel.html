@@ -79,7 +79,8 @@
   .tf-unacara .tf-nombre{font-size:5mm;font-weight:800;line-height:1.12;
     margin-top:2mm;overflow-wrap:break-word}
   .tf-unacara .tf-nombre.largo{font-size:4.2mm}
-  .tf-unacara .tf-regla{font-size:3.35mm;font-weight:700;line-height:1.2;margin-top:1.6mm}
+  .tf-unacara .tf-regla{font-size:3.35mm;font-weight:700;line-height:1.25;margin-top:1.6mm}
+  .tf-regla span{display:block;white-space:nowrap}
   .tf-unacara .tf-der{flex:0 0 auto;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:1.45mm}
   .tf-unacara .tf-qr{background:#fff;padding:1.25mm;border:0.42mm solid #ddd;border-radius:1.7mm}
@@ -97,7 +98,7 @@
   .tf-reverso .tf-nombre.largo{font-size:5.1mm}
   .tf-reverso .tf-codigo{font-family:ui-monospace,monospace;font-size:5.2mm;
     font-weight:900;letter-spacing:0.08mm;line-height:1.1;white-space:nowrap;margin-top:1.7mm}
-  .tf-reverso .tf-regla{font-size:3.8mm;font-weight:700;line-height:1.22;margin-top:1.7mm}
+  .tf-reverso .tf-regla{font-size:3.8mm;font-weight:700;line-height:1.25;margin-top:1.7mm}
   .tf-reverso .tf-sociales{margin-top:2.4mm}
   #hoja-impresion{display:none}
   @media print{
@@ -249,7 +250,7 @@
         <label for="aviso-audiencia">¿A quién?</label>
         <select id="aviso-audiencia">
           <option value="all">Todos los clientes</option>
-          <option value="near">Cerca del premio (800 puntos o más)</option>
+          <option value="near">Cerca del premio</option>
           <option value="inactive">Sin venir en 30 días</option>
           <option value="birthday">Cumpleaños este mes</option>
         </select>
@@ -300,10 +301,14 @@
         <input id="cfg-pesos" type="number" min="0.1" max="1000" step="any" required>
         <label for="cfg-meta">Puntos para el premio</label>
         <input id="cfg-meta" type="number" min="1" max="100000" required>
-        <label for="cfg-premio">Premio 1 (taza)</label>
+        <label for="cfg-premio">Premio 1</label>
         <input id="cfg-premio" maxlength="120" required>
-        <label for="cfg-descuento">Premio 2 (descuento)</label>
+        <label for="cfg-descuento">Premio 2</label>
         <input id="cfg-descuento" maxlength="120" required>
+        <p class="meta">La tarjeta física solo dice «Tu premio». Si cambias
+        el premio aquí, <b>no tienes que reimprimir tarjetas</b>: el cliente
+        verá el premio vigente en su tarjeta digital, en Google Wallet y
+        en el aviso automático del cambio.</p>
         <label for="cfg-bienvenida">Puntos de bienvenida al registrarse</label>
         <input id="cfg-bienvenida" type="number" min="0" max="10000" required>
         <label for="cfg-vigencia">Vigencia de los puntos (meses)</label>
@@ -488,18 +493,18 @@ function tarjetaCliente(c, conAcciones) {
     filaCanje.style.marginTop = '8px';
     const bTaza = document.createElement('button');
     bTaza.className = 'btn negro';
-    bTaza.textContent = 'Canjear: ' + (config ? config.rewardText : 'taza gratis');
+    bTaza.textContent = 'Canjear: ' + (config ? config.rewardText : 'Premio 1');
     bTaza.disabled = !(c.points >= meta);
     bTaza.onclick = () => accion('/api/panel/redeem',
       { customerId: c.id, reward: 'taza' },
-      'Premio entregado a ' + c.name + ': ' + (config ? config.rewardText : 'taza') + '.');
+      'Premio entregado a ' + c.name + ': ' + (config ? config.rewardText : 'Premio 1') + '.');
     const bDesc = document.createElement('button');
     bDesc.className = 'btn negro';
-    bDesc.textContent = 'Canjear: ' + (config ? config.discountText : '$50 de descuento');
+    bDesc.textContent = 'Canjear: ' + (config ? config.discountText : 'Premio 2');
     bDesc.disabled = !(c.points >= meta);
     bDesc.onclick = () => accion('/api/panel/redeem',
       { customerId: c.id, reward: 'descuento' },
-      'Premio entregado a ' + c.name + ': ' + (config ? config.discountText : 'descuento') + '.');
+      'Premio entregado a ' + c.name + ': ' + (config ? config.discountText : 'Premio 2') + '.');
     filaCanje.append(bTaza, bDesc);
     div.appendChild(filaCanje);
     const filaPin = document.createElement('div');
@@ -711,6 +716,11 @@ function tfSociales() {
     '<path fill="currentColor" d="M16.6 3c.4 2 1.7 3.4 3.9 3.6v3c-1.5 0-2.8-.5-3.9-1.3v6.2c0 3.4-2.3 5.5-5.3 5.5A5.2 5.2 0 0 1 6 14.8c0-3 2.4-5.3 5.6-5.1v3.1c-1.4-.3-2.6.6-2.6 2 0 1.2 1 2.1 2.2 2.1 1.4 0 2.4-1 2.4-2.7V3h3z"/></svg></span>' +
     '</div>';
 }
+function tfReglaHTML(d) {
+  const lineas = d.reglaLineas || String(d.regla || '').split('\n');
+  return '<div class="tf-regla">' + lineas.map((linea) =>
+    '<span>' + esc(linea) + '</span>').join('') + '</div>';
+}
 function crearFrente(d) {
   // Frente limpio aprobado: solo la abeja y «JACI PUNTOS», centrados.
   const div = document.createElement('div');
@@ -732,7 +742,7 @@ function crearUnaCara(d) {
     '<div class="tf-programa">' + esc(d.programa) + '</div>' +
     '<div class="tf-nombre' + (d.nombre.length > 22 ? ' largo' : '') + '">' +
     esc(d.nombre) + '</div>' +
-    '<div class="tf-regla">' + esc(d.regla) + '</div>';
+    tfReglaHTML(d);
   const der = document.createElement('div');
   der.className = 'tf-der';
   const qrBox = document.createElement('div');
@@ -777,7 +787,7 @@ function crearReverso(d) {
     '<div class="tf-nombre' + (d.nombre.length > 22 ? ' largo' : '') + '">' +
     esc(d.nombre) + '</div>' +
     '<div class="tf-codigo">' + esc(d.codigo) + '</div>' +
-    '<div class="tf-regla">' + esc(d.regla) + '</div>' +
+    tfReglaHTML(d) +
     tfSociales();
   div.append(qrBox, datos);
   return div;
@@ -940,8 +950,10 @@ async function descargarTarjetaPNG(lado) {
         'px system-ui, sans-serif';
       let ly = tfTextoEnLineas(d.nombre, 27.4 * u, 31.5 * u, 49 * u, 6.2 * u, 2);
       ctx.font = '700 ' + 3.95 * u + 'px system-ui, sans-serif';
-      tfTextoEnLineas(d.regla, 27.4 * u, Math.max(ly + 1 * u, 45 * u),
-        49 * u, 5 * u, 2);
+      let ry = Math.max(ly + 1 * u, 44 * u);
+      for (const linea of d.reglaLineas) {
+        ctx.fillText(linea, 27.4 * u, ry); ry += 5 * u;
+      }
       ctx.textAlign = 'left';
       const qrPx = 27.6 * u;
       const qx = ancho - 4.7 * u - qrPx;
@@ -966,7 +978,10 @@ async function descargarTarjetaPNG(lado) {
       ctx.font = '900 ' + 6.1 * u + 'px ui-monospace, monospace';
       ctx.fillText(d.codigo, tx, ly + 1.5 * u);
       ctx.font = '700 ' + 4.5 * u + 'px system-ui, sans-serif';
-      ly = tfTextoEnLineas(d.regla, tx, ly + 10.5 * u, anchoDatos, 5.8 * u, 2);
+      ly += 10.5 * u;
+      for (const linea of d.reglaLineas) {
+        ctx.fillText(linea, tx, ly); ly += 5.8 * u;
+      }
       tfDibujarSociales(tx, Math.min(ly + 2 * u, alto - 12.5 * u), 9.4 * u);
     }
   } catch (e) {

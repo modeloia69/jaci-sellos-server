@@ -256,8 +256,8 @@ function pintarTarjeta(c) {
   let texto;
   if (c.rewardsAvailable > 0) {
     $('t-faltan').textContent = '¡Premio listo para canjear!';
-    texto = 'Elige en JACI: ' + (config ? config.rewardText : 'taza personalizada gratis') +
-      ' o ' + (config ? config.discountText : '$50 de descuento') +
+    texto = 'Elige en JACI: ' + (config ? config.rewardText : 'Tu premio') +
+      (config ? ' o ' + config.discountText : '') +
       (c.rewardsAvailable > 1 ? ' (tienes ' + c.rewardsAvailable + ' premios)' : '') +
       '. Tus puntos extra se quedan.';
   } else {
@@ -266,8 +266,7 @@ function pintarTarjeta(c) {
       ? '¡Ya pasaste la mitad! Te faltan ' : 'Te faltan ') +
       fmt(faltan) + ' para tu premio';
     texto = 'A los ' + fmt(meta) + ' puntos eliges: ' +
-      (config ? config.rewardText : 'taza personalizada gratis') + ' o ' +
-      (config ? config.discountText : '$50 de descuento') + '.';
+      (config ? config.rewardText + ' o ' + config.discountText : 'Tu premio') + '.';
   }
   $('t-premio').textContent = texto;
   dibujarQR($('t-qr'), c.code);
@@ -295,7 +294,7 @@ async function cargar() {
         ? ' · Empiezas con ' + config.welcomePoints.toLocaleString('es-MX') + ' puntos de bienvenida' : '') +
       (config.doublePointsActive ? ' · ¡Hoy puntos dobles x2!' : '');
   } catch (e) {
-    $('regla').textContent = '1 punto por cada $10 · 100 puntos = taza gratis o $50 de descuento.';
+    $('regla').textContent = '1 punto por cada $10 · 100 Puntos = Tu premio.';
   }
   try {
     const me = await api('/api/me');
