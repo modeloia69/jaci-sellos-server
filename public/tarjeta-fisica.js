@@ -55,15 +55,22 @@
     };
   }
 
-  // Cómo se reparte la hoja carta: 1 tarjeta lleva frente y reverso en
-  // la misma hoja (se recortan y se pegan espalda con espalda); con
-  // varias copias va una hoja de frentes y otra de reversos, en la
-  // misma posición, para imprimir por los dos lados o pegar.
-  function planImpresion(copias) {
+  var MODOS = ['una', 'doble'];
+
+  // Cómo se reparte la hoja carta. Modo «una»: todo en una sola cara,
+  // una hoja con n tarjetas completas. Modo «doble»: 1 tarjeta lleva
+  // frente y reverso en la misma hoja (se recortan y se pegan espalda
+  // con espalda); con varias copias va una hoja de frentes y otra de
+  // reversos, en la misma posición, para imprimir por los dos lados.
+  function planImpresion(copias, modo) {
     var n = COPIAS_PERMITIDAS.indexOf(copias) >= 0 ? copias : 1;
-    if (n === 1) return { copias: 1, hojas: [{ frentes: 1, reversos: 1 }] };
+    if (modo === 'una') {
+      return { copias: n, modo: 'una', hojas: [{ unacara: n }] };
+    }
+    if (n === 1) return { copias: 1, modo: 'doble', hojas: [{ frentes: 1, reversos: 1 }] };
     return {
       copias: n,
+      modo: 'doble',
       hojas: [{ frentes: n, reversos: 0 }, { frentes: 0, reversos: n }],
     };
   }
@@ -80,6 +87,7 @@
     ANCHO_MM: ANCHO_MM,
     ALTO_MM: ALTO_MM,
     COPIAS_PERMITIDAS: COPIAS_PERMITIDAS,
+    MODOS: MODOS,
     WHATSAPP: WHATSAPP,
     SLOGAN: SLOGAN,
     codigoValido: codigoValido,
