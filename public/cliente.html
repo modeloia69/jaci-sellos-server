@@ -237,7 +237,7 @@ function pintarTarjeta(c) {
   $('vista-tarjeta').classList.remove('oculto');
   $('t-nombre').textContent = c.name;
   $('t-codigo').textContent = c.code;
-  const meta = config ? config.goalPoints : 1000;
+  const meta = config ? config.goalPoints : 100;
   const puntos = c.points || 0;
   const fmt = (n) => Number(n).toLocaleString('es-MX');
   $('t-puntos').textContent = fmt(puntos) + ' pts';
@@ -291,7 +291,7 @@ async function cargar() {
         ? ' · Empiezas con ' + config.welcomePoints.toLocaleString('es-MX') + ' puntos de bienvenida' : '') +
       (config.doublePointsActive ? ' · ¡Hoy puntos dobles x2!' : '');
   } catch (e) {
-    $('regla').textContent = '1 punto por cada $1 · 1,000 puntos = taza gratis o $50 de descuento.';
+    $('regla').textContent = '1 punto por cada $10 · 100 puntos = taza gratis o $50 de descuento.';
   }
   try {
     const me = await api('/api/me');

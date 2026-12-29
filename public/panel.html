@@ -62,35 +62,32 @@
     background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%)}
   .tf-tarjeta>*{position:relative;z-index:1}
   .tf-frente{padding:5.1mm;display:flex;flex-direction:column}
-  .tf-frente .tf-logo{width:28.9mm;height:auto;display:block}
+  .tf-frente .tf-logo{width:34mm;height:auto;display:block}
   .tf-frente .tf-nombre{margin-top:auto;font-size:8.92mm;font-weight:800;line-height:1.15;
     overflow-wrap:break-word}
   .tf-frente .tf-nombre.largo{font-size:6.97mm}
   .tf-unacara{padding:3.82mm 4.25mm;
     display:flex;gap:3.4mm;align-items:stretch}
   .tf-unacara .tf-izq{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
-  .tf-unacara .tf-logo{width:12.75mm;height:auto;display:block}
+  .tf-unacara .tf-logo{width:18mm;height:auto;display:block}
   .tf-unacara .tf-nombre{font-size:6.29mm;font-weight:800;line-height:1.15;
     margin-top:1.7mm;overflow-wrap:break-word}
   .tf-unacara .tf-nombre.largo{font-size:5.1mm}
-  .tf-unacara .tf-regla{font-size:4.25mm;font-weight:700;line-height:1.25;margin-top:auto}
-  .tf-unacara .tf-contacto{font-size:3.9mm;line-height:1.3;margin-top:1.02mm;white-space:nowrap}
+  .tf-unacara .tf-regla{font-size:3.8mm;font-weight:700;line-height:1.25;margin-top:auto}
   .tf-unacara .tf-der{flex:0 0 auto;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:1.7mm}
   .tf-unacara .tf-qr{background:#fff;padding:1.36mm;border:0.42mm solid #ddd;border-radius:1.7mm}
-  .tf-unacara .tf-qr svg{width:23.8mm;height:23.8mm;display:block}
-  .tf-unacara .tf-codigo{font-family:ui-monospace,monospace;font-size:4.93mm;
-    font-weight:900;letter-spacing:0.26mm;line-height:1.1}
+  .tf-unacara .tf-qr svg{width:24.5mm;height:24.5mm;display:block}
+  .tf-unacara .tf-codigo{font-family:ui-monospace,monospace;font-size:5.5mm;
+    font-weight:900;letter-spacing:0.18mm;line-height:1.1}
   .tf-reverso{padding:3.82mm 4.25mm;
     display:flex;gap:3.4mm;align-items:center}
   .tf-reverso .tf-qr{flex:0 0 auto;background:#fff;padding:1.7mm;border:0.42mm solid #ddd;border-radius:1.7mm}
   .tf-reverso .tf-qr svg{width:27.2mm;height:27.2mm;display:block}
   .tf-reverso .tf-datos{min-width:0}
-  .tf-reverso .tf-codigo{font-family:ui-monospace,monospace;font-size:5.61mm;
-    font-weight:900;letter-spacing:0.34mm;line-height:1.1}
-  .tf-reverso .tf-regla{font-size:4.76mm;font-weight:700;line-height:1.25;margin-top:2.12mm}
-  .tf-reverso .tf-contacto{font-size:3.9mm;line-height:1.3;margin-top:2.12mm;white-space:nowrap}
-  .tf-reverso .tf-slogan{font-size:4.42mm;font-style:italic;margin-top:1.53mm}
+  .tf-reverso .tf-codigo{font-family:ui-monospace,monospace;font-size:5.6mm;
+    font-weight:900;letter-spacing:0.12mm;line-height:1.1;white-space:nowrap}
+  .tf-reverso .tf-regla{font-size:4.2mm;font-weight:700;line-height:1.25;margin-top:2.12mm}
   #hoja-impresion{display:none}
   @media print{
     @page{size:letter;margin:10mm}
@@ -433,7 +430,7 @@ function puntosDeMonto(monto) {
 }
 
 function tarjetaCliente(c, conAcciones) {
-  const meta = config ? config.goalPoints : 1000;
+  const meta = config ? config.goalPoints : 100;
   const div = document.createElement('div');
   div.className = 'cliente';
   div.innerHTML =
@@ -700,8 +697,8 @@ function crearFrente(d) {
   return div;
 }
 function crearUnaCara(d) {
-  // Todo de un lado: logo una vez, nombre, QR grande con código,
-  // regla corta y WhatsApp. Sin datos sensibles.
+  // Todo de un lado y con pocos datos: logo una vez, nombre, QR
+  // grande con código y regla corta. Sin datos sensibles.
   const div = document.createElement('div');
   div.className = 'tf-tarjeta tf-unacara';
   const izq = document.createElement('div');
@@ -710,8 +707,7 @@ function crearUnaCara(d) {
     '<img class="tf-logo" src="/logo-transparente.png" alt="JACI">' +
     '<div class="tf-nombre' + (d.nombre.length > 22 ? ' largo' : '') + '">' +
     esc(d.nombre) + '</div>' +
-    '<div class="tf-regla">' + esc(d.regla) + '</div>' +
-    '<div class="tf-contacto">WhatsApp <b>' + esc(d.whatsapp) + '</b></div>';
+    '<div class="tf-regla">' + esc(d.regla) + '</div>';
   const der = document.createElement('div');
   der.className = 'tf-der';
   const qrBox = document.createElement('div');
@@ -752,9 +748,7 @@ function crearReverso(d) {
   datos.className = 'tf-datos';
   datos.innerHTML =
     '<div class="tf-codigo">' + esc(d.codigo) + '</div>' +
-    '<div class="tf-regla">' + esc(d.regla) + '</div>' +
-    '<div class="tf-contacto">WhatsApp <b>' + esc(d.whatsapp) + '</b></div>' +
-    '<div class="tf-slogan">' + esc(d.slogan) + '</div>';
+    '<div class="tf-regla">' + esc(d.regla) + '</div>';
   div.append(qrBox, datos);
   return div;
 }
@@ -833,29 +827,27 @@ async function descargarTarjetaPNG(lado) {
       // Logo una sola vez y nombre grande, sin abeja ni texto repetidos.
       tfFondoDorado();
       const logo = await tfCargarImagen('/logo-transparente.png');
-      ctx.drawImage(logo, 6 * u, 6 * u, 34 * u, 34 * u * logo.height / logo.width);
+      ctx.drawImage(logo, 6 * u, 6 * u, 40 * u, 40 * u * logo.height / logo.width);
       ctx.fillStyle = '#111';
       ctx.font = '800 ' + (d.nombre.length > 22 ? 8.2 : 10.5) * u + 'px system-ui, sans-serif';
       ctx.fillText(d.nombre, 6 * u, alto - 17 * u, ancho - 12 * u);
     } else if (lado === 'unacara') {
-      // Todo de un lado: logo una vez, nombre, regla, WhatsApp y QR.
+      // Todo de un lado: logo una vez, nombre, regla corta y QR.
       tfFondoDorado();
       const logo = await tfCargarImagen('/logo-transparente.png');
-      ctx.drawImage(logo, 5 * u, 4.5 * u, 15 * u, 15 * u * logo.height / logo.width);
+      ctx.drawImage(logo, 5 * u, 4.5 * u, 21.2 * u, 21.2 * u * logo.height / logo.width);
       ctx.fillStyle = '#111';
       ctx.font = '800 ' + (d.nombre.length > 22 ? 6 : 7.4) * u + 'px system-ui, sans-serif';
-      ctx.fillText(d.nombre, 5 * u, 19 * u, 54 * u);
-      ctx.font = '700 ' + 5 * u + 'px system-ui, sans-serif';
+      ctx.fillText(d.nombre, 5 * u, 24 * u, 54 * u);
+      ctx.font = '700 ' + 4.5 * u + 'px system-ui, sans-serif';
       const palabras = d.regla.split(' ');
-      let linea = ''; let ly = 34 * u;
+      let linea = ''; let ly = 40 * u;
       for (const palabra of palabras) {
         if (ctx.measureText(linea + ' ' + palabra).width > 54 * u && linea) {
           ctx.fillText(linea, 5 * u, ly); ly += 6.4 * u; linea = palabra;
         } else { linea = linea ? linea + ' ' + palabra : palabra; }
       }
       if (linea) { ctx.fillText(linea, 5 * u, ly); ly += 6.4 * u; }
-      ctx.font = '400 ' + 5.4 * u + 'px system-ui, sans-serif';
-      ctx.fillText('WhatsApp ' + d.whatsapp, 5 * u, ly + 1 * u);
       const qr = tfQR(d.qrTexto);
       const n = qr.getModuleCount();
       const qrPx = 31.2 * u; const margen = 1.6 * u;
@@ -871,7 +863,7 @@ async function descargarTarjetaPNG(lado) {
           }
         }
       }
-      ctx.font = '900 ' + 5.8 * u + 'px ui-monospace, monospace';
+      ctx.font = '900 ' + 6.5 * u + 'px ui-monospace, monospace';
       ctx.textAlign = 'center';
       ctx.fillText(d.codigo, qx + qrPx / 2, qy + qrPx + 2 * u);
       ctx.textAlign = 'left';
@@ -896,7 +888,7 @@ async function descargarTarjetaPNG(lado) {
       ctx.fillStyle = '#111';
       ctx.font = '900 ' + 6.6 * u + 'px ui-monospace, monospace';
       ctx.fillText(d.codigo, tx, 8 * u);
-      ctx.font = '700 ' + 5.6 * u + 'px system-ui, sans-serif';
+      ctx.font = '700 ' + 4.9 * u + 'px system-ui, sans-serif';
       const palabras = d.regla.split(' ');
       let linea = ''; let ly = 19 * u;
       for (const p of palabras) {
@@ -905,10 +897,6 @@ async function descargarTarjetaPNG(lado) {
         } else { linea = linea ? linea + ' ' + p : p; }
       }
       if (linea) { ctx.fillText(linea, tx, ly); ly += 7 * u; }
-      ctx.font = '400 ' + 5 * u + 'px system-ui, sans-serif';
-      ctx.fillText('WhatsApp ' + d.whatsapp, tx, ly + 2 * u);
-      ctx.font = 'italic 400 ' + 5.2 * u + 'px system-ui, sans-serif';
-      ctx.fillText(d.slogan, tx, ly + 8.5 * u, ancho - tx - 5 * u);
     }
   } catch (e) {
     errorPanel('No se pudo generar el PNG. Prueba con el botón Imprimir.');
@@ -1085,7 +1073,9 @@ async function cargarConfig() {
   try {
     config = await api('/api/config');
     $('regla-puntos').textContent =
-      '1 punto por cada $' + config.pesosPerPoint + ' de compra, sin mínimo. ' +
+      '1 punto por cada $' + config.pesosPerPoint + ' de compra, sin mínimo: ' +
+      'se cuentan $' + config.pesosPerPoint + ' completos (hacia abajo) y una ' +
+      'compra menor suma 1 punto. ' +
       config.goalPoints.toLocaleString('es-MX') + ' puntos = ' + config.rewardText + ' o ' +
       config.discountText + '.' +
       (config.doublePointsActive

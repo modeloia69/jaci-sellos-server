@@ -12,8 +12,6 @@
   var ANCHO_MM = 85;
   var ALTO_MM = 55;
   var DPI = 300;
-  var WHATSAPP = '983 441 9561';
-  var SLOGAN = 'Tu idea, tal como la imaginaste';
   var COPIAS_PERMITIDAS = [1, 2, 4, 8];
   var RE_CODIGO = /^JACI-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
 
@@ -21,18 +19,14 @@
     return typeof codigo === 'string' && RE_CODIGO.test(codigo.trim().toUpperCase());
   }
 
+  // Regla corta y sin datos de más, para que no haya errores:
+  // «1 punto por cada $10 · 100 pts = premio».
   function reglaCorta(config) {
     var cfg = config || {};
-    var pesos = cfg.pesosPerPoint != null ? cfg.pesosPerPoint : 1;
-    var meta = cfg.goalPoints != null ? cfg.goalPoints : 1000;
+    var pesos = cfg.pesosPerPoint != null ? cfg.pesosPerPoint : 10;
+    var meta = cfg.goalPoints != null ? cfg.goalPoints : 100;
     var metaTxt = Number(meta).toLocaleString('es-MX');
-    var premio = String(cfg.rewardText || 'Taza personalizada gratis')
-      .replace(/taza personalizada gratis/i, 'taza gratis')
-      .replace(/^./, function (c) { return c.toLowerCase(); });
-    var descuento = String(cfg.discountText || '$50 de descuento')
-      .replace(/\s*de descuento\s*$/i, '');
-    return '1 punto por cada $' + pesos + ' · ' + metaTxt + ' pts = ' +
-      premio + ' o ' + descuento;
+    return '1 punto por cada $' + pesos + ' · ' + metaTxt + ' pts = premio';
   }
 
   // Solo lo que se imprime. Si el cliente trae PIN/teléfono/cumpleaños,
@@ -48,8 +42,6 @@
       qrTexto: codigo,
       programa: 'JACI Puntos',
       regla: reglaCorta(config),
-      whatsapp: WHATSAPP,
-      slogan: SLOGAN,
       anchoMm: ANCHO_MM,
       altoMm: ALTO_MM,
     };
@@ -88,8 +80,6 @@
     ALTO_MM: ALTO_MM,
     COPIAS_PERMITIDAS: COPIAS_PERMITIDAS,
     MODOS: MODOS,
-    WHATSAPP: WHATSAPP,
-    SLOGAN: SLOGAN,
     codigoValido: codigoValido,
     reglaCorta: reglaCorta,
     datosTarjeta: datosTarjeta,
