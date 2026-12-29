@@ -728,8 +728,10 @@ function tfSociales() {
     '<path fill="#fe2c55" transform="translate(.8 -.55)" d="' + tiktok + '"/>' +
     '<path fill="#fff" d="' + tiktok + '"/></svg></span>' +
     '<span class="tf-social whatsapp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round" d="M20.3 11.9a8.3 8.3 0 1 1-12.4 7.2L3.7 20.3l1.2-4.1A8.3 8.3 0 1 1 20.3 11.9z"/>' +
-    '<path fill="#fff" transform="translate(5.55 5.35) scale(.54)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>' +
+    // Burbuja blanca rellena con colita y teléfono verde dentro:
+    // se reconoce impreso chico, sin trazos que se pierdan.
+    '<path fill="#fff" d="M6.26 15.82L4.4 19.8l5.66-1.56A7.5 7.5 0 1 0 6.26 15.82z"/>' +
+    '<path fill="#25d366" transform="translate(6.7 5.7) scale(.45)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>' +
     '</div>';
 }
 function tfReglaHTML(d) {
@@ -959,11 +961,12 @@ async function descargarTarjetaPNG(lado) {
         ctx.save(); ctx.translate(0.8, -0.55); ctx.fill(new Path2D(tiktok)); ctx.restore();
         ctx.fillStyle = '#fff'; ctx.fill(new Path2D(tiktok));
       } else {
-        // WhatsApp: burbuja con colita y teléfono dentro.
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.9; ctx.lineJoin = 'round';
-        ctx.stroke(new Path2D('M20.3 11.9a8.3 8.3 0 1 1-12.4 7.2L3.7 20.3l1.2-4.1A8.3 8.3 0 1 1 20.3 11.9z'));
+        // WhatsApp: burbuja blanca rellena con colita y teléfono
+        // verde dentro, igual que el SVG; legible impreso chico.
         ctx.fillStyle = '#fff';
-        ctx.save(); ctx.translate(5.55, 5.35); ctx.scale(0.54, 0.54);
+        ctx.fill(new Path2D('M6.26 15.82L4.4 19.8l5.66-1.56A7.5 7.5 0 1 0 6.26 15.82z'));
+        ctx.fillStyle = '#25d366';
+        ctx.save(); ctx.translate(6.7, 5.7); ctx.scale(0.45, 0.45);
         ctx.fill(new Path2D('M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z'));
         ctx.restore();
       }
