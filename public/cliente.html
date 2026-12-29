@@ -54,6 +54,7 @@
   .qr{text-align:center;margin:16px 0 4px}
   .qr canvas,.qr img{width:180px;height:180px}
   .volver{color:var(--gris);font-size:14px;line-height:1.5}
+  .ayuda-instalar{font-size:17px;line-height:1.65;background:#fff8d6;border:2px solid var(--amarillo);border-radius:14px;padding:14px 16px;margin-top:12px;text-align:left}
   .aviso{border-left:5px solid var(--amarillo);padding:10px 14px;margin:10px 0;background:#fff;border-radius:0 12px 12px 0}
   .aviso b{display:block}
   footer{text-align:center;color:var(--gris);font-size:14px;margin-top:26px;line-height:1.6}
@@ -174,8 +175,7 @@
       <p style="text-align:center;color:var(--gris);margin:4px 0 0">Muestra este código en JACI para sumar tus puntos en cada compra.</p>
       <button class="btn negro" id="btn-wallet" type="button">Añadir a Google Wallet</button>
       <button class="btn" id="btn-instalar" type="button">📲 Instalar app JACI</button>
-      <p class="volver oculto" id="ayuda-instalar"><b>En iPhone:</b> toca <b>Compartir</b> (el cuadrito
-      con flecha) y luego <b>«Agregar a pantalla de inicio»</b>. Queda como app JACI Puntos, sin tienda.</p>
+      <div class="ayuda-instalar oculto" id="ayuda-instalar"></div>
       <p class="volver oculto" id="aviso-sin-conexion">📴 Sin conexión: este es tu último saldo guardado
       y puede no estar actualizado. Al volver el internet se actualiza solo.</p>
       <div class="error" id="error-wallet"></div>

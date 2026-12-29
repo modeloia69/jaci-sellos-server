@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "background_color": "#F5C200",
   "description": "Tu tarjeta JACI Puntos: suma puntos en cada compra y canjéalos por premio.",
   "display": "standalone",
