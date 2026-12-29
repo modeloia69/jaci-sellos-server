@@ -2,7 +2,7 @@
   "dependencies": {
     "pg": "^8.23.1"
   },
-  "description": "JaCi Puntos: interfaz de cliente en /, panel del equipo en /panel y puente con Google Wallet",
+  "description": "JACI Puntos: interfaz de cliente en /, panel del equipo en /panel y puente con Google Wallet",
   "engines": {
     "node": ">=18"
   },
@@ -10,7 +10,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node test/local-test.js && node test/app-test.js && node test/qr-test.js && node test/points-test.js && node test/birthdays-test.js"
+    "test": "node test/local-test.js && node test/app-test.js && node test/qr-test.js && node test/points-test.js && node test/birthdays-test.js && node test/tarjeta-fisica-test.js && node test/pwa-test.js"
   },
-  "version": "3.1.0"
+  "version": "3.3.0"
 }

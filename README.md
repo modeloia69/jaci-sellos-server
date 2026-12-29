@@ -79,6 +79,43 @@ recapturar; la búsqueda manual por código/teléfono/nombre sigue igual.
 La cámara exige HTTPS (`getUserMedia`): en Render lo hay; en local
 funciona en `localhost`. Si el permiso se niega o no hay cámara, el
 panel lo dice y queda la búsqueda manual.
+Tarjeta física imprimible (pedido de Javier 2026-12-28, para clientes
+adultos): en la tarjeta de cada cliente del panel (búsqueda por
+nombre/teléfono/código, escáner QR o lista de Clientes) el botón
+«🪪 Imprimir tarjeta física» abre la vista previa frente y reverso en
+tamaño tarjeta de crédito **85 × 55 mm**, letra grande y alto
+contraste. Frente amarillo `#F5C200` con logo sin fondo, «JACI
+Puntos», abeja y nombre del cliente grande. Reverso blanco con QR
+grande del código del cliente (el mismo que el escáner del panel lee
+para sumar puntos), código impreso grande, regla corta «1 punto por
+cada $1 · 1,000 pts = taza gratis o $50», WhatsApp 983 441 9561 y
+slogan. **Sin PIN, teléfono ni cumpleaños.** Impresión en hoja carta
+con guías de corte punteadas y medidas exactas en mm (`@media print`,
+`print-color-adjust:exact`): 1 tarjeta con frente y reverso en la
+misma hoja, o 2/4/8 copias con hoja de frentes y hoja de reversos en
+la misma posición. Respaldo: descarga PNG 300 DPI (1004 × 650 px) de
+frente y reverso. Nada se imprime solo: Javier toca «Imprimir» y elige
+en el diálogo del navegador (papel Carta, escala 100%, «Gráficos de
+fondo» para el amarillo). La lógica de datos/medidas vive en
+`public/tarjeta-fisica.js` (también se prueba en Node).
+
+App instalable sin tienda (pedido de Javier 2026-12-28, «sea como si
+fuera una app»): **solo la interfaz del cliente** es PWA instalable
+«JACI Puntos» — el panel de Javier no, él sí le entiende. Botón
+«📲 Instalar app JACI» en su tarjeta: en Android/Chrome usa
+`beforeinstallprompt`; en iPhone muestra los pasos cortos Compartir →
+«Agregar a pantalla de inicio». Icono amarillo `#F5C200` con la abeja
+(192/512, maskable y apple-touch-icon), abre a pantalla completa
+(`display: standalone`, `public/manifest.json`). Service worker
+(`public/sw.js`, registrado desde `public/pwa.js`): cáscara en caché
+para abrir rápido y, si falla el internet un momento, muestra el
+último saldo guardado (`/api/me` + `/api/config` en caché y respaldo
+en el teléfono) con aviso de que puede no estar actualizado; al
+volver la conexión se actualiza solo. Nunca cachea la API del panel
+ni acciones POST, y `/panel` siempre va por red. Es la tercera vía
+junto a Google Wallet y la tarjeta física impresa, para adultos y
+jóvenes que no quieran Wallet o no le entiendan.
+
 Al sumar/anular/canjear la tarjeta de Wallet se actualiza sola con
 «640 pts · te faltan 360» (sin
 bloquear el panel si Google falla) y los avisos segmentados llegan por
@@ -137,7 +174,11 @@ sin secretos en frontend ni en logs.
    `public/qrcode.js`, `public/qrcode-utf8.js`, `public/qr-codigo.js`,
    `public/jsQR.js`, `public/LICENSE-jsQR.txt`, `lib/points.js`, `lib/birthdays.js`,
    `test/app-test.js`, `test/qr-test.js`, `test/points-test.js`,
-   `test/birthdays-test.js`,
+   `test/birthdays-test.js`, `public/tarjeta-fisica.js`,
+   `test/tarjeta-fisica-test.js`, `public/manifest.json`,
+   `public/sw.js`, `public/pwa.js`, `public/icon-192.png`,
+   `public/icon-512.png`, `public/icon-maskable-512.png`,
+   `public/apple-touch-icon.png`, `test/pwa-test.js`,
    `README.md`, `PRUEBAS.md`.
 2. En Render el servicio ya existe (Free, `npm install` + `npm start`).
    Agrega en **Environment**: `DATABASE_URL` (Neon) y `JACI_SETUP_CODE`
@@ -160,7 +201,7 @@ no se pierden: primero se guarda en la base y luego se avisa a Wallet.
 
 ```bash
 npm install
-npm test    # puente Wallet + app + QR + puntos + cumpleaños, mock de Google
+npm test    # puente Wallet + app + QR + puntos + cumpleaños + tarjeta física + PWA, mock de Google
 npm start   # http://localhost:10000/ y http://localhost:10000/panel
 ```
 
