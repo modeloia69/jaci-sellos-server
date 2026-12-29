@@ -31,6 +31,9 @@
   .btn{display:block;width:100%;padding:15px;margin-top:18px;border:none;border-radius:14px;background:var(--amarillo);color:var(--negro);font-weight:800;font-size:17px;cursor:pointer;text-align:center;text-decoration:none}
   .btn:disabled{opacity:.55}
   .btn.negro{background:var(--negro);color:#fff}
+  .btn-wallet{background:none;padding:0;margin-top:18px}
+  .btn-wallet img{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+  .btn-wallet .cargando{display:none;background:var(--negro);color:#fff;border-radius:999px;padding:16px;font-weight:800}
   .btn.suave{background:#fff;border:1.5px solid #ccc;color:var(--negro);font-weight:600}
   .error{background:#fdecec;color:#8b1a1a;border-radius:12px;padding:12px;margin-top:14px;display:none}
   .ok{background:#e9f7e9;color:#175c17;border-radius:12px;padding:12px;margin-top:14px;display:none}
@@ -54,10 +57,6 @@
   .qr{text-align:center;margin:16px 0 4px}
   .qr canvas,.qr img{width:180px;height:180px}
   .volver{color:var(--gris);font-size:14px;line-height:1.5}
-  .ayuda-instalar{font-size:18px;line-height:1.6;background:#fff8d6;border:2px solid var(--amarillo);border-radius:14px;padding:14px 16px;margin-top:12px;text-align:left}
-  .ayuda-instalar ol{margin:10px 0 4px;padding-left:26px}
-  .ayuda-instalar li{margin:8px 0}
-  .btn-copiar-enlace{display:block;width:100%;padding:14px;margin-top:14px;border:none;border-radius:12px;background:var(--negro);color:#fff;font-weight:800;font-size:17px;cursor:pointer}
   .copiado{display:block;text-align:center;font-weight:800;margin-top:10px;word-break:break-all}
   .aviso{border-left:5px solid var(--amarillo);padding:10px 14px;margin:10px 0;background:#fff;border-radius:0 12px 12px 0}
   .aviso b{display:block}
@@ -76,8 +75,6 @@
 
   <div class="regla" id="regla">Cargando JACI Puntos…</div>
 
-  <button class="btn" id="btn-instalar-inicio" type="button">📲 Poner acceso directo JACI</button>
-  <div class="ayuda-instalar oculto" id="ayuda-instalar-inicio"></div>
 
   <!-- Registro / reingreso -->
   <section class="card" id="vista-acceso">
@@ -180,16 +177,13 @@
     <div class="card">
       <div class="qr" id="t-qr"></div>
       <p style="text-align:center;color:var(--gris);margin:4px 0 0">Muestra este código en JACI para sumar tus puntos en cada compra.</p>
-      <button class="btn negro" id="btn-wallet" type="button">Añadir a Google Wallet</button>
-      <button class="btn" id="btn-instalar" type="button">📲 Poner acceso directo JACI</button>
-      <div class="ayuda-instalar oculto" id="ayuda-instalar"></div>
+      <button class="btn btn-wallet" id="btn-wallet" type="button" aria-label="Agregar a la Billetera de Google"><img src="/google-wallet-button.svg" alt="Agregar a la Billetera de Google"><span class="cargando">Preparando tu tarjeta…</span></button>
       <p class="volver oculto" id="aviso-sin-conexion">📴 Sin conexión: este es tu último saldo guardado
       y puede no estar actualizado. Al volver el internet se actualiza solo.</p>
       <div class="error" id="error-wallet"></div>
       <div class="ok" id="ok-wallet"></div>
-      <p class="volver"><b>¿Cómo vuelves a tu tarjeta?</b> Pon el acceso directo JACI con el botón de
-      arriba y queda el icono amarillo en tu pantalla de inicio. En Android también puedes guardarla en
-      Google Wallet. Si lo pierdes, entra desde este mismo enlace en «Ya tengo mi tarjeta» con tu
+      <p class="volver"><b>¿Cómo vuelves a tu tarjeta?</b> Guárdala en Google Wallet con el botón de
+      arriba, o entra desde este mismo enlace en «Ya tengo mi tarjeta» con tu
       teléfono y tu PIN: tus puntos no se pierden.</p>
     </div>
 
@@ -205,7 +199,6 @@
 
 <script src="/qrcode.js"></script>
 <script src="/qrcode-utf8.js"></script>
-<script src="/pwa.js"></script>
 <script>
 'use strict';
 const $ = (id) => document.getElementById(id);
@@ -461,7 +454,7 @@ $('btn-wallet').onclick = async () => {
   const btn = $('btn-wallet');
   mostrarError('error-wallet', '');
   btn.disabled = true;
-  btn.textContent = 'Preparando tu tarjeta…';
+  btn.querySelector('img').style.display='none'; btn.querySelector('.cargando').style.display='block';
   try {
     let data;
     try {
@@ -476,7 +469,7 @@ $('btn-wallet').onclick = async () => {
     mostrarError('error-wallet',
       'No se pudo preparar tu tarjeta de Google Wallet. Tu tarjeta web sigue aquí; inténtalo otra vez en un momento.');
     btn.disabled = false;
-    btn.textContent = 'Añadir a Google Wallet';
+    btn.querySelector('img').style.display='block'; btn.querySelector('.cargando').style.display='none';
   }
 };
 
@@ -487,10 +480,6 @@ $('btn-salir').onclick = async () => {
   $('vista-acceso').classList.remove('oculto');
 };
 
-if (window.JaciPWA) {
-  JaciPWA.conectar($('btn-instalar-inicio'), $('ayuda-instalar-inicio'));
-  JaciPWA.conectar($('btn-instalar'), $('ayuda-instalar'));
-}
 window.addEventListener('online', () => { window._jaciDesdeCache = false; cargar(); });
 cargar();
 </script>
