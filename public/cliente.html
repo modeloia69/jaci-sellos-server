@@ -88,7 +88,7 @@
       <input id="reg-nombre" autocomplete="name" maxlength="80" required>
       <label for="reg-telefono">Tu teléfono (WhatsApp)</label>
       <input id="reg-telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="983 000 0000" required>
-      <label for="reg-cumple">Tu cumpleaños (para felicitarte y recuperar tu PIN)</label>
+      <label for="reg-cumple">Fecha de nacimiento</label>
       <input id="reg-cumple" type="date" required>
       <label for="reg-pin">Crea tu PIN de 4 dígitos</label>
       <input id="reg-pin" type="password" inputmode="numeric" autocomplete="new-password"
@@ -108,7 +108,6 @@
         pattern="[0-9]{4}" maxlength="4" placeholder="••••" required>
       <button class="btn" type="submit">Ver mi tarjeta</button>
       <a class="enlace" href="#" id="link-olvide">¿Olvidaste tu PIN?</a>
-      <a class="enlace" href="#" id="link-legado">Mi tarjeta es de antes y no tengo PIN</a>
     </form>
 
     <form id="form-legado" class="oculto">
@@ -126,7 +125,7 @@
       <p style="color:var(--gris)">Pon tu teléfono y tu fecha de nacimiento registrada, y crea un PIN nuevo ahí mismo.</p>
       <label for="rec-telefono">Tu teléfono</label>
       <input id="rec-telefono" type="tel" inputmode="tel" autocomplete="tel" required>
-      <label for="rec-cumple">Tu fecha de nacimiento</label>
+      <label for="rec-cumple">Fecha de nacimiento</label>
       <input id="rec-cumple" type="date" required>
       <label for="rec-pin">Tu PIN nuevo de 4 dígitos</label>
       <input id="rec-pin" type="password" inputmode="numeric" autocomplete="new-password"
@@ -143,7 +142,7 @@
     <form id="form-crear-pin" class="oculto">
       <p><b>Crea tu PIN de 4 dígitos</b></p>
       <p style="color:var(--gris)">Con tu teléfono y este PIN entrarás a tu tarjeta de ahora en adelante.</p>
-      <label for="nuevo-cumple">Tu cumpleaños (para felicitarte y recuperar tu PIN)</label>
+      <label for="nuevo-cumple">Fecha de nacimiento</label>
       <input id="nuevo-cumple" type="date">
       <label for="nuevo-pin">Tu PIN</label>
       <input id="nuevo-pin" type="password" inputmode="numeric" autocomplete="new-password"
@@ -371,12 +370,6 @@ function mostrarCrearPin() {
   $('form-legado').classList.add('oculto');
   $('form-crear-pin').classList.remove('oculto');
 }
-$('link-legado').onclick = (ev) => {
-  ev.preventDefault();
-  $('form-reingreso').classList.add('oculto');
-  $('form-legado').classList.remove('oculto');
-  mostrarError('error-acceso', '');
-};
 $('link-volver-pin').onclick = (ev) => {
   ev.preventDefault();
   $('form-legado').classList.add('oculto');
