@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panel JaCi Puntos</title>
+<title>Panel JACI Puntos</title>
 <meta name="theme-color" content="#111111">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="/logo.png">
@@ -53,10 +53,10 @@
 <body>
 <main>
   <header>
-    <img src="/logo-transparente.png" alt="JaCi">
+    <img src="/logo-transparente.png" alt="JACI">
     <div>
-      <h1>Panel JaCi Puntos</h1>
-      <div class="sub" id="quien">Solo para el equipo de JaCi</div>
+      <h1>Panel JACI Puntos</h1>
+      <div class="sub" id="quien">Solo para el equipo de JACI</div>
     </div>
   </header>
 
@@ -138,7 +138,7 @@
         <label for="aviso-audiencia">¿A quién?</label>
         <select id="aviso-audiencia">
           <option value="all">Todos los clientes</option>
-          <option value="near">Cerca del premio (80 puntos o más)</option>
+          <option value="near">Cerca del premio (800 puntos o más)</option>
           <option value="inactive">Sin venir en 30 días</option>
           <option value="birthday">Cumpleaños este mes</option>
         </select>
@@ -146,7 +146,7 @@
         <input id="aviso-titulo" maxlength="80" required placeholder="¡Ya casi!">
         <label for="aviso-texto">Mensaje</label>
         <textarea id="aviso-texto" rows="3" maxlength="300" required
-          placeholder="Te faltan pocos puntos para tu premio. ¡Te esperamos en JaCi!"></textarea>
+          placeholder="Te faltan pocos puntos para tu premio. ¡Te esperamos en JACI!"></textarea>
         <p><button class="btn" type="submit">Enviar aviso</button></p>
       </form>
       <h3>Avisos enviados</h3>
@@ -161,7 +161,7 @@
 
     <section class="card oculto" data-seccion="qr">
       <h2>QR de mostrador</h2>
-      <p class="meta">Este QR lleva a tus clientes a crear su tarjeta JaCi Puntos. Imprímelo y ponlo en el mostrador.</p>
+      <p class="meta">Este QR lleva a tus clientes a crear su tarjeta JACI Puntos. Imprímelo y ponlo en el mostrador.</p>
       <div class="qr" id="qr-mostrador"></div>
       <p style="text-align:center"><b id="qr-url"></b></p>
       <p style="text-align:center">
@@ -186,7 +186,7 @@
       <h2>Configuración del programa</h2>
       <form id="form-config">
         <label for="cfg-pesos">Pesos por punto (1 punto por cada $…)</label>
-        <input id="cfg-pesos" type="number" min="1" max="1000" required>
+        <input id="cfg-pesos" type="number" min="0.1" max="1000" step="any" required>
         <label for="cfg-meta">Puntos para el premio</label>
         <input id="cfg-meta" type="number" min="1" max="100000" required>
         <label for="cfg-premio">Premio 1 (taza)</label>
@@ -265,7 +265,7 @@ function entrar(actor) {
   $('vista-setup').classList.add('oculto');
   $('vista-pin').classList.add('oculto');
   $('vista-panel').classList.remove('oculto');
-  $('quien').textContent = 'Hola, ' + actor + ' · Solo para el equipo de JaCi';
+  $('quien').textContent = 'Hola, ' + actor + ' · Solo para el equipo de JACI';
   cargarConfig();
   pintarQR();
 }
@@ -328,16 +328,16 @@ function puntosDeMonto(monto) {
 }
 
 function tarjetaCliente(c, conAcciones) {
-  const meta = config ? config.goalPoints : 100;
+  const meta = config ? config.goalPoints : 1000;
   const div = document.createElement('div');
   div.className = 'cliente';
   div.innerHTML =
     '<b>' + esc(c.name) + '</b> ' +
     (c.isDemo ? '<span class="pill gris">prueba</span> ' : '') +
-    '<span class="pill">' + c.points + ' pts</span> ' +
+    '<span class="pill">' + c.points.toLocaleString('es-MX') + ' pts</span> ' +
     (c.rewardsAvailable > 0
       ? '<span class="pill">¡premio listo!</span>'
-      : '<span class="pill gris">le faltan ' + c.pointsToReward + '</span>') +
+      : '<span class="pill gris">le faltan ' + c.pointsToReward.toLocaleString('es-MX') + '</span>') +
     '<div class="meta">Código ' + esc(c.code) + ' · Tel. ' + esc(c.phone) +
     (c.birthday ? ' · Cumpleaños ' + esc(c.birthday) : '') +
     (c.walletSaved ? ' · Google Wallet ✓' : '') + '</div>';
@@ -355,10 +355,10 @@ function tarjetaCliente(c, conAcciones) {
     monto.addEventListener('input', () => {
       const pts = puntosDeMonto(Number(monto.value));
       previa.textContent = pts
-        ? 'Esta compra suma ' + pts + ' puntos' +
+        ? 'Esta compra suma ' + pts.toLocaleString('es-MX') + ' puntos' +
           (config && config.doublePointsActive ? ' (promo x2 activa)' : '') + '.'
         : '';
-      bSumar.textContent = pts ? 'Sumar ' + pts + ' pts' : 'Sumar puntos';
+      bSumar.textContent = pts ? 'Sumar ' + pts.toLocaleString('es-MX') + ' pts' : 'Sumar puntos';
     });
     bSumar.onclick = () => accion('/api/panel/points',
       { customerId: c.id, amount: monto.value ? Number(monto.value) : null },
@@ -389,6 +389,26 @@ function tarjetaCliente(c, conAcciones) {
       'Premio entregado a ' + c.name + ': ' + (config ? config.discountText : 'descuento') + '.');
     filaCanje.append(bTaza, bDesc);
     div.appendChild(filaCanje);
+    const filaPin = document.createElement('div');
+    filaPin.className = 'fila';
+    filaPin.style.marginTop = '8px';
+    const bPin = document.createElement('button');
+    bPin.className = 'btn suave';
+    bPin.textContent = c.hasPin ? 'Restablecer PIN del cliente' : 'Poner PIN al cliente';
+    bPin.onclick = () => {
+      const nuevo = prompt('PIN nuevo de 4 dígitos para ' + c.name +
+        ' (verifica su identidad en persona o por WhatsApp y díselo solo a él):');
+      if (nuevo === null) return;
+      if (!/^\d{4}$/.test(nuevo.trim())) {
+        errorPanel('El PIN debe ser de 4 dígitos.');
+        return;
+      }
+      accion('/api/panel/customers/' + c.id + '/reset-pin',
+        { pin: nuevo.trim() },
+        'PIN de ' + c.name + ' restablecido. Ya puede entrar con su teléfono y su PIN nuevo.');
+    };
+    filaPin.appendChild(bPin);
+    div.appendChild(filaPin);
   }
   return div;
 }
@@ -447,7 +467,7 @@ function qrLeido(texto) {
     if (texto !== escanerUltimoAjeno || ahora - escanerUltimoAjenoEn > 3000) {
       escanerUltimoAjeno = texto;
       escanerUltimoAjenoEn = ahora;
-      estadoEscaner('Ese QR no es de una tarjeta JaCi. Apunta al código de la tarjeta del cliente, o búscalo por código, teléfono o nombre.');
+      estadoEscaner('Ese QR no es de una tarjeta JACI. Apunta al código de la tarjeta del cliente, o búscalo por código, teléfono o nombre.');
     }
     return;
   }
@@ -580,12 +600,13 @@ async function cargarAvisos() {
     const d = await api('/api/panel/notices');
     $('avisos-limite').textContent =
       'Llevas ' + d.sentThisMonth + ' de ' + d.monthlyLimit +
-      ' avisos de promo este mes. Llegan a la tarjeta web y a Google Wallet de quien ya la guardó. Las felicitaciones de cumpleaños son automáticas y no cuentan en este límite.';
+      ' avisos de promo este mes. Llegan a la tarjeta web y a Google Wallet de quien ya la guardó. Las felicitaciones de cumpleaños y los avisos de hito son automáticos y no cuentan en este límite.';
     $('lista-avisos').innerHTML = d.notices.length
       ? '<table><tr><th>Fecha</th><th>A quién</th><th>Aviso</th><th>Llegó a</th></tr>' +
         d.notices.map((n) =>
           '<tr><td>' + esc(n.createdAt.slice(0, 10)) + '</td><td>' +
-          esc(n.automatic ? '🎂 Cumpleaños (automática)' : n.audience) +
+          esc(n.kind === 'birthday' ? '🎂 Cumpleaños (automática)'
+            : n.kind === 'milestone' ? '🐝 Hito (automático)' : n.audience) +
           '</td><td><b>' + esc(n.header) + '</b>' +
           (n.automatic ? ' <span class="pill gris">automática</span>' : '') +
           '<br>' + esc(n.body) +
@@ -703,7 +724,7 @@ async function cargarConfig() {
     config = await api('/api/config');
     $('regla-puntos').textContent =
       '1 punto por cada $' + config.pesosPerPoint + ' de compra, sin mínimo. ' +
-      config.goalPoints + ' puntos = ' + config.rewardText + ' o ' +
+      config.goalPoints.toLocaleString('es-MX') + ' puntos = ' + config.rewardText + ' o ' +
       config.discountText + '.' +
       (config.doublePointsActive
         ? ' Promo puntos dobles x2 activa hasta el ' + config.doublePointsUntil + '.'

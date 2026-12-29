@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JaCi Puntos — Tu tarjeta</title>
+<title>JACI Puntos — Tu tarjeta</title>
 <meta name="theme-color" content="#F5C200">
 <link rel="icon" href="/logo.png">
 <style>
@@ -38,6 +38,13 @@
   .barra{height:14px;background:rgba(0,0,0,.18);border-radius:999px;overflow:hidden;margin:14px 0 6px}
   .barra div{height:100%;background:var(--negro);border-radius:999px;transition:width .4s}
   .premio{font-weight:700;margin-top:8px}
+  .hitos{display:flex;justify-content:space-between;margin-top:12px;text-align:center}
+  .hito{flex:1;opacity:.35}
+  .hito.alcanzado{opacity:1}
+  .hito .icono{font-size:24px;display:block}
+  .hito .pts{font-size:12px;font-weight:800;display:block}
+  .hito .lab{font-size:11px;font-weight:600;display:block;line-height:1.2}
+  .enlace{display:block;text-align:center;margin-top:14px;color:var(--negro);font-weight:700}
   .qr{text-align:center;margin:16px 0 4px}
   .qr canvas,.qr img{width:180px;height:180px}
   .volver{color:var(--gris);font-size:14px;line-height:1.5}
@@ -51,12 +58,12 @@
 <body>
 <main>
   <header>
-    <img src="/logo-transparente.png" alt="JaCi">
-    <h1>JaCi Puntos</h1>
+    <img src="/logo-transparente.png" alt="JACI">
+    <h1>JACI Puntos</h1>
     <p class="slogan">Tu idea, tal como la imaginaste</p>
   </header>
 
-  <div class="regla" id="regla">Cargando JaCi Puntos…</div>
+  <div class="regla" id="regla">Cargando JACI Puntos…</div>
 
   <!-- Registro / reingreso -->
   <section class="card" id="vista-acceso">
@@ -70,17 +77,70 @@
       <input id="reg-nombre" autocomplete="name" maxlength="80" required>
       <label for="reg-telefono">Tu teléfono (WhatsApp)</label>
       <input id="reg-telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="983 000 0000" required>
-      <label for="reg-cumple">Tu cumpleaños (opcional, para sorpresas)</label>
-      <input id="reg-cumple" type="date">
+      <label for="reg-cumple">Tu cumpleaños (para felicitarte y recuperar tu PIN)</label>
+      <input id="reg-cumple" type="date" required>
+      <label for="reg-pin">Crea tu PIN de 4 dígitos</label>
+      <input id="reg-pin" type="password" inputmode="numeric" autocomplete="new-password"
+        pattern="[0-9]{4}" maxlength="4" placeholder="••••" required>
+      <label for="reg-pin2">Repite tu PIN</label>
+      <input id="reg-pin2" type="password" inputmode="numeric" autocomplete="new-password"
+        pattern="[0-9]{4}" maxlength="4" placeholder="••••" required>
+      <p style="color:var(--gris);font-size:14px">Con tu teléfono y este PIN entras a tu tarjeta. Elige uno que recuerdes.</p>
       <button class="btn" type="submit">Crear mi tarjeta</button>
     </form>
 
     <form id="form-reingreso" class="oculto">
       <label for="rei-telefono">Tu teléfono</label>
       <input id="rei-telefono" type="tel" inputmode="tel" autocomplete="tel" required>
-      <label for="rei-codigo">Tu código JaCi</label>
-      <input id="rei-codigo" autocomplete="off" placeholder="JACI-XXXXXX" required>
+      <label for="rei-pin">Tu PIN de 4 dígitos</label>
+      <input id="rei-pin" type="password" inputmode="numeric" autocomplete="current-password"
+        pattern="[0-9]{4}" maxlength="4" placeholder="••••" required>
       <button class="btn" type="submit">Ver mi tarjeta</button>
+      <a class="enlace" href="#" id="link-olvide">¿Olvidaste tu PIN?</a>
+      <a class="enlace" href="#" id="link-legado">Mi tarjeta es de antes y no tengo PIN</a>
+    </form>
+
+    <form id="form-legado" class="oculto">
+      <p style="color:var(--gris)">Entra una sola vez con tu código de antes y crea tu PIN. Después solo usarás tu teléfono y tu PIN.</p>
+      <label for="leg-telefono">Tu teléfono</label>
+      <input id="leg-telefono" type="tel" inputmode="tel" autocomplete="tel" required>
+      <label for="leg-codigo">Tu código JACI</label>
+      <input id="leg-codigo" autocomplete="off" placeholder="JACI-XXXXXX" required>
+      <button class="btn" type="submit">Entrar y crear mi PIN</button>
+      <a class="enlace" href="#" id="link-volver-pin">Ya tengo PIN</a>
+    </form>
+
+    <form id="form-recuperar" class="oculto">
+      <p><b>Recupera tu PIN</b></p>
+      <p style="color:var(--gris)">Pon tu teléfono y tu fecha de nacimiento registrada, y crea un PIN nuevo ahí mismo.</p>
+      <label for="rec-telefono">Tu teléfono</label>
+      <input id="rec-telefono" type="tel" inputmode="tel" autocomplete="tel" required>
+      <label for="rec-cumple">Tu fecha de nacimiento</label>
+      <input id="rec-cumple" type="date" required>
+      <label for="rec-pin">Tu PIN nuevo de 4 dígitos</label>
+      <input id="rec-pin" type="password" inputmode="numeric" autocomplete="new-password"
+        pattern="[0-9]{4}" maxlength="4" placeholder="••••" required>
+      <label for="rec-pin2">Repite tu PIN nuevo</label>
+      <input id="rec-pin2" type="password" inputmode="numeric" autocomplete="new-password"
+        pattern="[0-9]{4}" maxlength="4" placeholder="••••" required>
+      <button class="btn" type="submit">Crear PIN nuevo y ver mi tarjeta</button>
+      <a class="enlace" href="#" id="link-rec-volver">Ya me acordé de mi PIN</a>
+      <p style="text-align:center;font-size:13px;color:var(--gris)">¿No pudiste? <a target="_blank" rel="noopener"
+        href="https://wa.me/529834419561?text=Hola%20JACI%2C%20no%20pude%20recuperar%20mi%20PIN%20de%20mi%20tarjeta%20de%20puntos.%20%C2%BFAyuda%3F">Escríbenos por WhatsApp</a></p>
+    </form>
+
+    <form id="form-crear-pin" class="oculto">
+      <p><b>Crea tu PIN de 4 dígitos</b></p>
+      <p style="color:var(--gris)">Con tu teléfono y este PIN entrarás a tu tarjeta de ahora en adelante.</p>
+      <label for="nuevo-cumple">Tu cumpleaños (para felicitarte y recuperar tu PIN)</label>
+      <input id="nuevo-cumple" type="date">
+      <label for="nuevo-pin">Tu PIN</label>
+      <input id="nuevo-pin" type="password" inputmode="numeric" autocomplete="new-password"
+        pattern="[0-9]{4}" maxlength="4" placeholder="••••" required>
+      <label for="nuevo-pin2">Repite tu PIN</label>
+      <input id="nuevo-pin2" type="password" inputmode="numeric" autocomplete="new-password"
+        pattern="[0-9]{4}" maxlength="4" placeholder="••••" required>
+      <button class="btn" type="submit">Guardar mi PIN y ver mi tarjeta</button>
     </form>
 
     <div class="error" id="error-acceso"></div>
@@ -99,18 +159,19 @@
         </div>
       </div>
       <div class="barra"><div id="t-barra" style="width:0%"></div></div>
+      <div class="hitos" id="t-hitos"></div>
       <div class="premio" id="t-premio"></div>
     </div>
 
     <div class="card">
       <div class="qr" id="t-qr"></div>
-      <p style="text-align:center;color:var(--gris);margin:4px 0 0">Muestra este código en JaCi para sumar tus puntos en cada compra.</p>
+      <p style="text-align:center;color:var(--gris);margin:4px 0 0">Muestra este código en JACI para sumar tus puntos en cada compra.</p>
       <button class="btn negro" id="btn-wallet" type="button">Añadir a Google Wallet</button>
       <div class="error" id="error-wallet"></div>
       <div class="ok" id="ok-wallet"></div>
       <p class="volver"><b>¿Cómo vuelves a tu tarjeta?</b> En Android guárdala en Google Wallet
       con el botón de arriba. En iPhone agrega esta página a tu pantalla de inicio o guarda el enlace.
-      Si lo pierdes, entra desde este mismo enlace en «Ya tengo mi tarjeta» con tu teléfono y tu código:
+      Si lo pierdes, entra desde este mismo enlace en «Ya tengo mi tarjeta» con tu teléfono y tu PIN:
       tus puntos no se pierden.</p>
     </div>
 
@@ -119,7 +180,7 @@
   </section>
 
   <footer>
-    Impresiones y diseños Jaci · Cancún<br>
+    Impresiones y diseños JACI · Cancún<br>
     WhatsApp <a href="https://wa.me/529834419561">983 441 9561</a>
   </footer>
 </main>
@@ -160,22 +221,31 @@ function pintarTarjeta(c) {
   $('vista-tarjeta').classList.remove('oculto');
   $('t-nombre').textContent = c.name;
   $('t-codigo').textContent = c.code;
-  const meta = config ? config.goalPoints : 100;
+  const meta = config ? config.goalPoints : 1000;
   const puntos = c.points || 0;
-  $('t-puntos').textContent = puntos + ' pts';
-  const avance = puntos % meta;
+  const fmt = (n) => Number(n).toLocaleString('es-MX');
+  $('t-puntos').textContent = fmt(puntos) + ' pts';
+  const avance = c.progressPoints !== undefined ? c.progressPoints : puntos % meta;
   $('t-barra').style.width = (puntos >= meta ? 100 : Math.round(avance / meta * 100)) + '%';
+  const hitos = c.milestones || (config && config.milestones) || [];
+  $('t-hitos').innerHTML = hitos.map((h) =>
+    '<div class="hito' + ((h.reached || avance >= h.points) ? ' alcanzado' : '') + '">' +
+    '<span class="icono">' + h.icon + '</span>' +
+    '<span class="pts">' + fmt(h.points) + '</span>' +
+    '<span class="lab">' + h.label + '</span></div>').join('');
   let texto;
   if (c.rewardsAvailable > 0) {
     $('t-faltan').textContent = '¡Premio listo para canjear!';
-    texto = 'Elige en JaCi: ' + (config ? config.rewardText : 'taza personalizada gratis') +
+    texto = 'Elige en JACI: ' + (config ? config.rewardText : 'taza personalizada gratis') +
       ' o ' + (config ? config.discountText : '$50 de descuento') +
       (c.rewardsAvailable > 1 ? ' (tienes ' + c.rewardsAvailable + ' premios)' : '') +
       '. Tus puntos extra se quedan.';
   } else {
     const faltan = meta - avance;
-    $('t-faltan').textContent = 'Te faltan ' + faltan + ' para tu premio';
-    texto = 'A los ' + meta + ' puntos eliges: ' +
+    $('t-faltan').textContent = (avance >= meta / 2
+      ? '¡Ya pasaste la mitad! Te faltan ' : 'Te faltan ') +
+      fmt(faltan) + ' para tu premio';
+    texto = 'A los ' + fmt(meta) + ' puntos eliges: ' +
       (config ? config.rewardText : 'taza personalizada gratis') + ' o ' +
       (config ? config.discountText : '$50 de descuento') + '.';
   }
@@ -199,17 +269,18 @@ async function cargar() {
     config = await api('/api/config');
     $('regla').textContent =
       '1 punto por cada $' + config.pesosPerPoint + ' de compra, sin mínimo · ' +
-      config.goalPoints + ' puntos = ' + config.rewardText + ' o ' +
+      config.goalPoints.toLocaleString('es-MX') + ' puntos = ' + config.rewardText + ' o ' +
       config.discountText +
       (config.welcomePoints > 0
-        ? ' · Empiezas con ' + config.welcomePoints + ' puntos de bienvenida' : '') +
+        ? ' · Empiezas con ' + config.welcomePoints.toLocaleString('es-MX') + ' puntos de bienvenida' : '') +
       (config.doublePointsActive ? ' · ¡Hoy puntos dobles x2!' : '');
   } catch (e) {
-    $('regla').textContent = '1 punto por cada $10 · 100 puntos = taza gratis o $50 de descuento.';
+    $('regla').textContent = '1 punto por cada $1 · 1,000 puntos = taza gratis o $50 de descuento.';
   }
   try {
     const me = await api('/api/me');
-    if (me.customer) pintarTarjeta(me.customer);
+    if (me.needsPin) mostrarCrearPin();
+    else if (me.customer) pintarTarjeta(me.customer);
   } catch (e) { /* sin sesión: se queda el acceso */ }
 }
 
@@ -218,6 +289,9 @@ $('tab-registro').onclick = () => {
   $('tab-reingreso').classList.remove('activo');
   $('form-registro').classList.remove('oculto');
   $('form-reingreso').classList.add('oculto');
+  $('form-legado').classList.add('oculto');
+  $('form-crear-pin').classList.add('oculto');
+  $('form-recuperar').classList.add('oculto');
   mostrarError('error-acceso', '');
 };
 $('tab-reingreso').onclick = () => {
@@ -225,6 +299,9 @@ $('tab-reingreso').onclick = () => {
   $('tab-registro').classList.remove('activo');
   $('form-reingreso').classList.remove('oculto');
   $('form-registro').classList.add('oculto');
+  $('form-legado').classList.add('oculto');
+  $('form-crear-pin').classList.add('oculto');
+  $('form-recuperar').classList.add('oculto');
   mostrarError('error-acceso', '');
 };
 
@@ -232,12 +309,19 @@ $('form-registro').onsubmit = async (ev) => {
   ev.preventDefault();
   mostrarError('error-acceso', '');
   try {
+    if (!/^\d{4}$/.test($('reg-pin').value)) {
+      throw new Error('Tu PIN debe ser de 4 dígitos.');
+    }
+    if ($('reg-pin').value !== $('reg-pin2').value) {
+      throw new Error('Los PIN no coinciden. Revísalos e inténtalo otra vez.');
+    }
     const data = await api('/api/register', {
       method: 'POST',
       body: JSON.stringify({
         name: $('reg-nombre').value,
         phone: $('reg-telefono').value,
         birthday: $('reg-cumple').value || null,
+        pin: $('reg-pin').value,
       }),
     });
     pintarTarjeta(data.customer);
@@ -252,7 +336,93 @@ $('form-reingreso').onsubmit = async (ev) => {
       method: 'POST',
       body: JSON.stringify({
         phone: $('rei-telefono').value,
-        code: $('rei-codigo').value,
+        pin: $('rei-pin').value,
+      }),
+    });
+    if (data.needsPin) return mostrarCrearPin();
+    pintarTarjeta(data.customer);
+  } catch (e) { mostrarError('error-acceso', e.message); }
+};
+
+function mostrarCrearPin() {
+  $('form-registro').classList.add('oculto');
+  $('form-reingreso').classList.add('oculto');
+  $('form-legado').classList.add('oculto');
+  $('form-crear-pin').classList.remove('oculto');
+}
+$('link-legado').onclick = (ev) => {
+  ev.preventDefault();
+  $('form-reingreso').classList.add('oculto');
+  $('form-legado').classList.remove('oculto');
+  mostrarError('error-acceso', '');
+};
+$('link-volver-pin').onclick = (ev) => {
+  ev.preventDefault();
+  $('form-legado').classList.add('oculto');
+  $('form-reingreso').classList.remove('oculto');
+  mostrarError('error-acceso', '');
+};
+$('form-legado').onsubmit = async (ev) => {
+  ev.preventDefault();
+  mostrarError('error-acceso', '');
+  try {
+    const data = await api('/api/login-legacy', {
+      method: 'POST',
+      body: JSON.stringify({
+        phone: $('leg-telefono').value,
+        code: $('leg-codigo').value,
+      }),
+    });
+    if (data.needsPin) return mostrarCrearPin();
+    pintarTarjeta(data.customer);
+  } catch (e) { mostrarError('error-acceso', e.message); }
+};
+$('form-crear-pin').onsubmit = async (ev) => {
+  ev.preventDefault();
+  mostrarError('error-acceso', '');
+  try {
+    if (!/^\d{4}$/.test($('nuevo-pin').value)) {
+      throw new Error('Tu PIN debe ser de 4 dígitos.');
+    }
+    if ($('nuevo-pin').value !== $('nuevo-pin2').value) {
+      throw new Error('Los PIN no coinciden. Revísalos e inténtalo otra vez.');
+    }
+    const data = await api('/api/me/pin', {
+      method: 'POST',
+      body: JSON.stringify({ pin: $('nuevo-pin').value, birthday: $('nuevo-cumple').value || null }),
+    });
+    pintarTarjeta(data.customer);
+  } catch (e) { mostrarError('error-acceso', e.message); }
+};
+
+$('link-olvide').onclick = (ev) => {
+  ev.preventDefault();
+  $('form-reingreso').classList.add('oculto');
+  $('form-recuperar').classList.remove('oculto');
+  mostrarError('error-acceso', '');
+};
+$('link-rec-volver').onclick = (ev) => {
+  ev.preventDefault();
+  $('form-recuperar').classList.add('oculto');
+  $('form-reingreso').classList.remove('oculto');
+  mostrarError('error-acceso', '');
+};
+$('form-recuperar').onsubmit = async (ev) => {
+  ev.preventDefault();
+  mostrarError('error-acceso', '');
+  try {
+    if (!/^\d{4}$/.test($('rec-pin').value)) {
+      throw new Error('Tu PIN nuevo debe ser de 4 dígitos.');
+    }
+    if ($('rec-pin').value !== $('rec-pin2').value) {
+      throw new Error('Los PIN no coinciden. Revísalos e inténtalo otra vez.');
+    }
+    const data = await api('/api/recover-pin', {
+      method: 'POST',
+      body: JSON.stringify({
+        phone: $('rec-telefono').value,
+        birthday: $('rec-cumple').value,
+        pin: $('rec-pin').value,
       }),
     });
     pintarTarjeta(data.customer);
