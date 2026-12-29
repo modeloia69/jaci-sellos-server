@@ -49,7 +49,7 @@
       codigo: codigo,
       qrTexto: codigo,
       programa: 'JACI PUNTOS',
-      redes: ['facebook', 'instagram', 'tiktok'],
+      redes: ['facebook', 'instagram', 'tiktok', 'whatsapp'],
       regla: reglaCorta(config),
       reglaLineas: reglaLineas(config),
       anchoMm: ANCHO_MM,

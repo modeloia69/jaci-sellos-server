@@ -66,10 +66,14 @@
   .tf-frente .tf-abeja{width:25mm;height:25mm;object-fit:contain;display:block}
   .tf-frente .tf-programa{font-size:9mm;font-weight:900;line-height:1;
     letter-spacing:.7mm;white-space:nowrap}
-  .tf-sociales{display:flex;gap:2.2mm;align-items:center}
-  .tf-social{width:8mm;height:8mm;border-radius:50%;background:#111;color:#F5C200;
+  .tf-sociales{display:flex;gap:1.8mm;align-items:center}
+  .tf-social{width:8mm;height:8mm;border-radius:50%;background:#111;color:#fff;
     display:grid;place-items:center;flex:0 0 auto}
-  .tf-social svg{width:5mm;height:5mm;display:block}
+  .tf-social svg{width:5.6mm;height:5.6mm;display:block}
+  .tf-social.facebook{background:#1877f2}
+  .tf-social.instagram{background:linear-gradient(45deg,#feda75,#fa7e1e 35%,#d62976 65%,#962fbf)}
+  .tf-social.tiktok{background:#000}
+  .tf-social.whatsapp{background:#25d366}
   .tf-unacara{padding:3.4mm 4mm;display:flex;gap:3.2mm;align-items:stretch}
   .tf-unacara .tf-izq{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;
     align-items:center;justify-content:center;text-align:center}
@@ -83,15 +87,16 @@
   .tf-regla span{display:block;white-space:nowrap}
   .tf-unacara .tf-der{flex:0 0 auto;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:1.45mm}
-  .tf-unacara .tf-qr{background:#fff;padding:1.25mm;border:0.42mm solid #ddd;border-radius:1.7mm}
-  .tf-unacara .tf-qr svg{width:23.5mm;height:23.5mm;display:block}
+  .tf-unacara .tf-qr{background:#fff;padding:0;border-radius:1.7mm}
+  .tf-unacara .tf-qr svg{width:26mm;height:26mm;display:block}
   .tf-unacara .tf-codigo{font-family:ui-monospace,monospace;font-size:4.8mm;
     font-weight:900;letter-spacing:0.1mm;line-height:1.1;white-space:nowrap}
-  .tf-unacara .tf-social{width:7mm;height:7mm}
-  .tf-unacara .tf-social svg{width:4.4mm;height:4.4mm}
-  .tf-reverso{padding:3.82mm 4.25mm;display:flex;gap:3.6mm;align-items:center}
-  .tf-reverso .tf-qr{flex:0 0 auto;background:#fff;padding:1.7mm;border:0.42mm solid #ddd;border-radius:1.7mm}
-  .tf-reverso .tf-qr svg{width:27.2mm;height:27.2mm;display:block}
+  .tf-unacara .tf-sociales{gap:1.15mm}
+  .tf-unacara .tf-social{width:6.2mm;height:6.2mm}
+  .tf-unacara .tf-social svg{width:4.5mm;height:4.5mm}
+  .tf-reverso{padding:3.82mm 4.25mm;display:flex;gap:3mm;align-items:center}
+  .tf-reverso .tf-qr{flex:0 0 auto;background:#fff;padding:0;border-radius:1.7mm}
+  .tf-reverso .tf-qr svg{width:31mm;height:31mm;display:block}
   .tf-reverso .tf-datos{min-width:0}
   .tf-reverso .tf-nombre{font-size:6.2mm;font-weight:900;line-height:1.12;
     overflow-wrap:break-word}
@@ -208,6 +213,10 @@
       En el diálogo de impresión deja papel <b>Carta</b>, escala
       <b>100%</b> y activa <b>«Gráficos de fondo»</b> para que salga el
       dorado.</p>
+      <p class="meta">Si usas el <b>PNG en Affinity</b>: pégalo a
+      <b>85 × 55 mm exactos</b>, sin estirarlo (ancho y alto juntos,
+      candado de proporción activado) e imprime al <b>100%</b>. Si se
+      estira o se achica, el QR puede dejar de leerse.</p>
       <div class="fila">
         <button class="btn" id="btn-tf-imprimir" type="button">🖨️ Imprimir</button>
         <button class="btn suave" id="btn-tf-png-frente" type="button">Descargar frente PNG</button>
@@ -692,7 +701,7 @@ $('btn-cerrar-escaner').onclick = detenerEscaner;
 // ---- Tarjeta física imprimible (85 x 55 mm) ----
 // Diseño aprobado por Javier: frente limpio solo con la abeja y
 // «JACI PUNTOS» centrados; atrás QR, nombre, número, regla corta e
-// iconos de redes (solo iconos, sin usuarios inventados). Una sola
+// iconos de Facebook, Instagram, TikTok y WhatsApp (solo iconos). Una sola
 // cara combina todo sin apretar. Sin PIN, teléfono ni cumpleaños.
 // Nada se imprime solo.
 let tfDatos = null;
@@ -704,16 +713,23 @@ function tfQR(texto) {
   return qr;
 }
 function tfSociales() {
-  // Solo iconos dibujados en SVG: Facebook, Instagram y TikTok.
-  // Sin usuarios ni enlaces inventados.
-  return '<div class="tf-sociales" aria-label="Facebook, Instagram y TikTok">' +
-    '<span class="tf-social" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path fill="currentColor" d="M13.4 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3h2.4v7h2.5z"/></svg></span>' +
-    '<span class="tf-social" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">' +
+  // Iconos reconocibles por forma y color, sin usuarios ni enlaces:
+  // Facebook, Instagram, TikTok (nota con cian/rojo) y WhatsApp
+  // (burbuja verde con teléfono).
+  const tiktok = 'M16.6 3c.4 2 1.7 3.4 3.9 3.6v3c-1.5 0-2.8-.5-3.9-1.3v6.2c0 3.4-2.3 5.5-5.3 5.5A5.2 5.2 0 0 1 6 14.8c0-3 2.4-5.3 5.6-5.1v3.1c-1.4-.3-2.6.6-2.6 2 0 1.2 1 2.1 2.2 2.1 1.4 0 2.4-1 2.4-2.7V3h3z';
+  return '<div class="tf-sociales" aria-label="Facebook, Instagram, TikTok y WhatsApp">' +
+    '<span class="tf-social facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path fill="#fff" d="M13.4 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3h2.4v7h2.5z"/></svg></span>' +
+    '<span class="tf-social instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2">' +
     '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/>' +
-    '<circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></span>' +
-    '<span class="tf-social" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path fill="currentColor" d="M16.6 3c.4 2 1.7 3.4 3.9 3.6v3c-1.5 0-2.8-.5-3.9-1.3v6.2c0 3.4-2.3 5.5-5.3 5.5A5.2 5.2 0 0 1 6 14.8c0-3 2.4-5.3 5.6-5.1v3.1c-1.4-.3-2.6.6-2.6 2 0 1.2 1 2.1 2.2 2.1 1.4 0 2.4-1 2.4-2.7V3h3z"/></svg></span>' +
+    '<circle cx="17.2" cy="6.8" r="1" fill="#fff" stroke="none"/></svg></span>' +
+    '<span class="tf-social tiktok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path fill="#25f4ee" transform="translate(-.8 .55)" d="' + tiktok + '"/>' +
+    '<path fill="#fe2c55" transform="translate(.8 -.55)" d="' + tiktok + '"/>' +
+    '<path fill="#fff" d="' + tiktok + '"/></svg></span>' +
+    '<span class="tf-social whatsapp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round" d="M20.3 11.9a8.3 8.3 0 1 1-12.4 7.2L3.7 20.3l1.2-4.1A8.3 8.3 0 1 1 20.3 11.9z"/>' +
+    '<path fill="#fff" transform="translate(5.55 5.35) scale(.54)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>' +
     '</div>';
 }
 function tfReglaHTML(d) {
@@ -749,7 +765,7 @@ function crearUnaCara(d) {
   qrBox.className = 'tf-qr';
   try {
     qrBox.innerHTML = tfQR(d.qrTexto)
-      .createSvgTag({ cellSize: 8, margin: 8, scalable: true });
+      .createSvgTag({ cellSize: 8, margin: 32, scalable: true });
   } catch (e) { qrBox.textContent = d.codigo; }
   const codigo = document.createElement('div');
   codigo.className = 'tf-codigo';
@@ -779,7 +795,7 @@ function crearReverso(d) {
   qrBox.className = 'tf-qr';
   try {
     qrBox.innerHTML = tfQR(d.qrTexto)
-      .createSvgTag({ cellSize: 8, margin: 8, scalable: true });
+      .createSvgTag({ cellSize: 8, margin: 32, scalable: true });
   } catch (e) { qrBox.textContent = d.codigo; }
   const datos = document.createElement('div');
   datos.className = 'tf-datos';
@@ -882,47 +898,76 @@ async function descargarTarjetaPNG(lado) {
     }
     return y;
   }
-  function tfDibujarQR(qx, qy, qrPx, margen) {
+  function tfDibujarQR(qx, qy, qrPx) {
+    // QR nítido para imprimir: módulos de píxeles enteros (sin
+    // suavizado ni engrosado) y zona blanca de silencio de 4 módulos
+    // alrededor, como pide el estándar. Contenido: el código pelón
+    // JACI-XXXXXX que el escáner del panel acepta.
     const qr = tfQR(d.qrTexto);
     const n = qr.getModuleCount();
-    const celda = (qrPx - margen * 2) / n;
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(qx, qy, qrPx, qrPx);
-    ctx.fillStyle = '#111';
+    const celda = Math.max(1, Math.floor(qrPx / (n + 8)));
+    const lado = celda * (n + 8);
+    const ox = Math.round(qx + (qrPx - lado) / 2);
+    const oy = Math.round(qy + (qrPx - lado) / 2);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(ox, oy, lado, lado);
+    ctx.fillStyle = '#000000';
     for (let y = 0; y < n; y += 1) {
       for (let x = 0; x < n; x += 1) {
         if (qr.isDark(y, x)) {
-          ctx.fillRect(qx + margen + x * celda, qy + margen + y * celda,
-            Math.ceil(celda), Math.ceil(celda));
+          ctx.fillRect(ox + (x + 4) * celda, oy + (y + 4) * celda,
+            celda, celda);
         }
       }
     }
   }
-  function tfDibujarSociales(x, y, diametro) {
-    // Facebook, Instagram y TikTok solo como iconos, sin usuarios.
-    const paso = diametro + 2.6 * u;
-    for (let i = 0; i < 3; i += 1) {
+  function tfDibujarSociales(x, y, diametro, hueco) {
+    // Facebook, Instagram, TikTok y WhatsApp, igual que el SVG:
+    // formas y colores reconocibles, sin usuarios inventados.
+    const paso = diametro + hueco;
+    const fondos = ['#1877f2', null, '#000000', '#25d366'];
+    const tiktok = 'M16.6 3c.4 2 1.7 3.4 3.9 3.6v3c-1.5 0-2.8-.5-3.9-1.3v6.2c0 3.4-2.3 5.5-5.3 5.5A5.2 5.2 0 0 1 6 14.8c0-3 2.4-5.3 5.6-5.1v3.1c-1.4-.3-2.6.6-2.6 2 0 1.2 1 2.1 2.2 2.1 1.4 0 2.4-1 2.4-2.7V3h3z';
+    for (let i = 0; i < 4; i += 1) {
       const cx = x + i * paso + diametro / 2;
       const cy = y + diametro / 2;
       ctx.beginPath(); ctx.arc(cx, cy, diametro / 2, 0, Math.PI * 2);
-      ctx.fillStyle = '#111'; ctx.fill();
-      ctx.fillStyle = '#F5C200'; ctx.strokeStyle = '#F5C200';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (i === 1) {
+        const g = ctx.createLinearGradient(cx - diametro / 2, cy + diametro / 2,
+          cx + diametro / 2, cy - diametro / 2);
+        g.addColorStop(0, '#feda75'); g.addColorStop(0.35, '#fa7e1e');
+        g.addColorStop(0.65, '#d62976'); g.addColorStop(1, '#962fbf');
+        ctx.fillStyle = g;
+      } else ctx.fillStyle = fondos[i];
+      ctx.fill();
+      // Glifo en caja 24x24 centrada, como el viewBox del SVG.
+      const escala = diametro * 0.72 / 24;
+      ctx.save();
+      ctx.translate(cx - 12 * escala, cy - 12 * escala);
+      ctx.scale(escala, escala);
       if (i === 0) {
-        ctx.font = '900 ' + diametro * 0.72 + 'px system-ui, sans-serif';
-        ctx.fillText('f', cx, cy + diametro * 0.04);
+        ctx.fillStyle = '#fff';
+        ctx.fill(new Path2D('M13.4 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3h2.4v7h2.5z'));
       } else if (i === 1) {
-        const lado = diametro * 0.58;
-        ctx.lineWidth = Math.max(2, diametro * 0.09);
-        ctx.beginPath();
-        ctx.roundRect(cx - lado / 2, cy - lado / 2, lado, lado, lado * 0.28);
-        ctx.stroke();
-        ctx.beginPath(); ctx.arc(cx, cy, lado * 0.22, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(cx + lado * 0.32, cy - lado * 0.32,
-          diametro * 0.045, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(4, 4, 16, 16, 4.5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(12, 12, 3.6, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(17.2, 6.8, 1, 0, Math.PI * 2); ctx.fill();
+      } else if (i === 2) {
+        // Nota TikTok con desplazamiento cian y rojo: no es música genérica.
+        ctx.fillStyle = '#25f4ee';
+        ctx.save(); ctx.translate(-0.8, 0.55); ctx.fill(new Path2D(tiktok)); ctx.restore();
+        ctx.fillStyle = '#fe2c55';
+        ctx.save(); ctx.translate(0.8, -0.55); ctx.fill(new Path2D(tiktok)); ctx.restore();
+        ctx.fillStyle = '#fff'; ctx.fill(new Path2D(tiktok));
       } else {
-        ctx.font = '900 ' + diametro * 0.66 + 'px system-ui, sans-serif';
-        ctx.fillText('♪', cx, cy);
+        // WhatsApp: burbuja con colita y teléfono dentro.
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.9; ctx.lineJoin = 'round';
+        ctx.stroke(new Path2D('M20.3 11.9a8.3 8.3 0 1 1-12.4 7.2L3.7 20.3l1.2-4.1A8.3 8.3 0 1 1 20.3 11.9z'));
+        ctx.fillStyle = '#fff';
+        ctx.save(); ctx.translate(5.55, 5.35); ctx.scale(0.54, 0.54);
+        ctx.fill(new Path2D('M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z'));
+        ctx.restore();
       }
+      ctx.restore();
     }
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   }
@@ -955,20 +1000,20 @@ async function descargarTarjetaPNG(lado) {
         ctx.fillText(linea, 27.4 * u, ry); ry += 5 * u;
       }
       ctx.textAlign = 'left';
-      const qrPx = 27.6 * u;
-      const qx = ancho - 4.7 * u - qrPx;
-      tfDibujarQR(qx, 4 * u, qrPx, 1.5 * u);
+      const qrPx = 31 * u;
+      const qx = ancho - 4 * u - qrPx;
+      tfDibujarQR(qx, 3 * u, qrPx);
       ctx.fillStyle = '#111'; ctx.textAlign = 'center';
       ctx.font = '900 ' + 5.65 * u + 'px ui-monospace, monospace';
-      ctx.fillText(d.codigo, qx + qrPx / 2, 33.2 * u);
+      ctx.fillText(d.codigo, qx + qrPx / 2, 35.5 * u);
       ctx.textAlign = 'left';
-      tfDibujarSociales(qx + (qrPx - 27.4 * u) / 2, 41.5 * u, 8.2 * u);
+      tfDibujarSociales(qx + (qrPx - 28.7 * u) / 2, 41.5 * u, 6.5 * u, 0.9 * u);
     } else {
       // Atrás: QR grande, nombre, número, regla corta e iconos sociales.
       tfFondoDorado();
       const qrPx = 37 * u;
       const qx = 5 * u; const qy = (alto - qrPx) / 2;
-      tfDibujarQR(qx, qy, qrPx, 2 * u);
+      tfDibujarQR(qx, qy, qrPx);
       const tx = qx + qrPx + 4.2 * u;
       const anchoDatos = ancho - tx - 5 * u;
       ctx.fillStyle = '#111';
@@ -982,7 +1027,7 @@ async function descargarTarjetaPNG(lado) {
       for (const linea of d.reglaLineas) {
         ctx.fillText(linea, tx, ly); ly += 5.8 * u;
       }
-      tfDibujarSociales(tx, Math.min(ly + 2 * u, alto - 12.5 * u), 9.4 * u);
+      tfDibujarSociales(tx, Math.min(ly + 2 * u, alto - 11 * u), 7.5 * u, 1.2 * u);
     }
   } catch (e) {
     errorPanel('No se pudo generar el PNG. Prueba con el botón Imprimir.');
