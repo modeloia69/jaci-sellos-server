@@ -8,7 +8,7 @@
  * - Nunca se cachean respuestas del panel ni acciones (POST): solo
  *   GET de cáscara y esos dos datos del cliente.
  */
-const CACHE = 'jaci-puntos-v3';
+const CACHE = 'jaci-puntos-v4';
 const DATOS = 'jaci-puntos-datos-v1';
 const CASCARA = [
   '/',
@@ -88,20 +88,18 @@ self.addEventListener('fetch', (ev) => {
   // API del panel y cualquier otra API: siempre red, sin caché.
   if (url.pathname.startsWith('/api/')) return;
 
-  // Cáscara: caché primero y refresco en segundo plano; navegaciones
-  // sin conexión caen a la cáscara guardada.
+  // Red primero para no servir versiones viejas del acceso directo;
+  // sin conexión cae a la cáscara guardada.
   ev.respondWith(
-    caches.match(ev.request, { ignoreSearch: true }).then((guardado) => {
-      const red = fetch(ev.request)
-        .then((res) => {
-          if (res.ok && CASCARA.includes(url.pathname)) {
-            const copia = res.clone();
-            caches.open(CACHE).then((c) => c.put(url.pathname, copia));
-          }
-          return res;
-        })
-        .catch(() => guardado || caches.match('/'));
-      return guardado || red;
-    })
+    fetch(ev.request)
+      .then((res) => {
+        if (res.ok && CASCARA.includes(url.pathname)) {
+          const copia = res.clone();
+          caches.open(CACHE).then((c) => c.put(url.pathname, copia));
+        }
+        return res;
+      })
+      .catch(() => caches.match(ev.request, { ignoreSearch: true })
+        .then((guardado) => guardado || caches.match('/')))
   );
 });

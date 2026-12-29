@@ -76,6 +76,9 @@
 
   <div class="regla" id="regla">Cargando JACI Puntos…</div>
 
+  <button class="btn" id="btn-instalar-inicio" type="button">📲 Poner acceso directo JACI</button>
+  <div class="ayuda-instalar oculto" id="ayuda-instalar-inicio"></div>
+
   <!-- Registro / reingreso -->
   <section class="card" id="vista-acceso">
     <div class="tabs">
@@ -484,7 +487,10 @@ $('btn-salir').onclick = async () => {
   $('vista-acceso').classList.remove('oculto');
 };
 
-if (window.JaciPWA) JaciPWA.conectar($('btn-instalar'), $('ayuda-instalar'));
+if (window.JaciPWA) {
+  JaciPWA.conectar($('btn-instalar-inicio'), $('ayuda-instalar-inicio'));
+  JaciPWA.conectar($('btn-instalar'), $('ayuda-instalar'));
+}
 window.addEventListener('online', () => { window._jaciDesdeCache = false; cargar(); });
 cargar();
 </script>
