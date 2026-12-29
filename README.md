@@ -8,16 +8,17 @@ interfaces separadas sobre el mismo servidor:
 | Cliente | `/` | Registro, su tarjeta con saldo de puntos, progreso y QR, reingreso con teléfono + PIN de 4 dígitos, botón «Añadir a Google Wallet». Nada del panel. |
 | Panel | `/panel` | Solo equipo JACI, con PIN: sumar puntos por monto, anular, canjear, avisos, estadísticas, QR de mostrador, equipo y configuración. Este enlace no se comparte con clientes. |
 
-Esquema JACI Puntos aprobado por Javier el 2026-12-28, números
-grandes e hitos (editable desde el panel): **1 punto por cada $1 MXN,
-sin mínimo** (todo suma, copias también: $30→30, $250→250).
-**1,000 puntos = premio a elegir**: taza personalizada gratis o $50 de
-descuento; al canjear se descuentan 1,000 y los puntos extra no se
-pierden. Bienvenida: 100 puntos. Hitos celebrados en el camino:
-250 🐝 «Ya eres cliente JACI», 500 🍯 mitad del camino, 750 ⭐ ya
-casi y 1,000 🎁 premio listo, con aviso automático (web + Wallet) una
-vez por hito y ciclo, sin contar contra el límite de promos. Mismo
-costo que la escala anterior (1 pt/$10, meta 100): solo percepción.
+Esquema JACI Puntos ordenado por Javier el 2026-12-28 (editable desde
+el panel): **1 punto por cada $10 MXN, sin mínimo** (todo suma, copias
+también: $30→3, $250→25). Se cuentan decenas completas hacia abajo
+($29→2) y una compra menor de $10 suma 1 punto; el panel lo explica y
+muestra la vista previa antes de sumar. **100 puntos = premio a
+elegir**: taza personalizada gratis o $50 de descuento; al canjear se
+descuentan 100 y los puntos extra no se pierden. Bienvenida: 10
+puntos. Hitos celebrados en el camino: 25 🐝 «Ya eres cliente JACI»,
+50 🍯 mitad del camino, 75 ⭐ ya casi y 100 🎁 premio listo, con aviso
+automático (web + Wallet) una vez por hito y ciclo, sin contar contra
+el límite de promos. Cerca del premio: 80–99 puntos.
 Vigencia: 12 meses por lote (FIFO al canjear: primero vencen, primero
 se gastan). Promo puntos dobles x2 activable en Configuración con
 fecha de fin. En el panel Javier escribe el monto y los puntos se
@@ -46,12 +47,15 @@ sola. Las columnas `kind`/`automatic` de `jaci_notices` se agregan con
 `ALTER ... IF NOT EXISTS`, sin borrar datos.
 
 Migraciones al arrancar, idempotentes y sin borrar datos: sellos →
-puntos (1 sello = 200 puntos; premio listo = 1,000, lote a 12 meses,
-`points_migrated`) y escala anterior → números grandes x10 una sola
-vez (`scaleVersion` en la configuración: lotes, resto, delta del
-historial y configuración se multiplican; los hitos ya alcanzados se
-marcan sin mandar aviso). `stamps`/`rewards_available` quedan como
-registro histórico.
+puntos (1 sello = 20 puntos; premio listo = 100, lote a 12 meses,
+`points_migrated`) y regreso desde números grandes (`scaleVersion` 2 →
+3, una sola vez: lotes, resto, delta y notas del historial y avisos de
+hito se dividen entre 10, con redondeo hacia arriba a favor del
+cliente si queda fracción; 640→64 y un premio listo 1,000→100 sigue
+listo. Los textos editados por Javier se conservan y los hitos ya
+alcanzados se marcan sin mandar aviso). Una BD ya en la escala
+original (`scaleVersion` 1 o sin marca) no divide saldos.
+`stamps`/`rewards_available` quedan como registro histórico.
 
 PIN del cliente (pedido de Javier 2026-12-28): al registrarse crea su
 PIN de 4 dígitos con confirmación y deja su cumpleaños obligatorio
@@ -80,21 +84,31 @@ La cámara exige HTTPS (`getUserMedia`): en Render lo hay; en local
 funciona en `localhost`. Si el permiso se niega o no hay cámara, el
 panel lo dice y queda la búsqueda manual.
 Tarjeta física imprimible (pedido de Javier 2026-12-28, para clientes
-adultos): en la tarjeta de cada cliente del panel (búsqueda por
-nombre/teléfono/código, escáner QR o lista de Clientes) el botón
-«🪪 Imprimir tarjeta física» abre la vista previa frente y reverso en
-tamaño tarjeta de crédito **85 × 55 mm**, letra grande y alto
-contraste. Frente amarillo `#F5C200` con logo sin fondo, «JACI
-Puntos», abeja y nombre del cliente grande. Reverso blanco con QR
-grande del código del cliente (el mismo que el escáner del panel lee
-para sumar puntos), código impreso grande, regla corta «1 punto por
-cada $1 · 1,000 pts = taza gratis o $50», WhatsApp 983 441 9561 y
-slogan. **Sin PIN, teléfono ni cumpleaños.** Impresión en hoja carta
-con guías de corte punteadas y medidas exactas en mm (`@media print`,
-`print-color-adjust:exact`): 1 tarjeta con frente y reverso en la
-misma hoja, o 2/4/8 copias con hoja de frentes y hoja de reversos en
-la misma posición. Respaldo: descarga PNG 300 DPI (1004 × 650 px) de
-frente y reverso. Nada se imprime solo: Javier toca «Imprimir» y elige
+adultos y jóvenes que no quieran Wallet): en la tarjeta de cada
+cliente del panel (búsqueda por nombre/teléfono/código, escáner QR o
+lista de Clientes) el botón «🪪 Imprimir tarjeta física» abre la vista
+previa en tamaño tarjeta de crédito **85 × 55 mm**, letra grande y
+alto contraste, con el **logo una sola vez** en toda la tarjeta.
+Diseño A elegido por Javier de demo: **dorado degradado premium**
+`linear-gradient(135deg,#ffe066,#F5C200 45%,#c99300)` con brillo
+diagonal suave en una cara, frente y reverso (QR sobre caja blanca),
+estilo tarjeta premium sin copiar a nadie.
+Opción predeterminada **«Una sola cara»**, pensada para papel carta
+común sin impresora especial y con pocos datos, tipo tarjeta de
+lealtad limpia (inspiración en los datos de una tarjeta física de
+lealtad, sin copiar diseño ni marca de nadie): marca JACI grande una
+sola vez, nombre del cliente, código bien visible, QR grande para
+escanear y regla corta «1 punto por cada $10 · 100 pts = premio»,
+casi nada más — sin slogan ni WhatsApp. Se recorta por la guía y
+enmicada dura más. Opción secundaria **«Frente y reverso»**: frente
+solo con marca grande y nombre, reverso con QR, código grande y regla
+corta, sin logo repetido. El QR codifica
+el código del cliente, el mismo que el escáner del panel lee para
+sumar puntos. **Sin PIN, teléfono ni cumpleaños.** Impresión en hoja
+carta con guías de corte punteadas y medidas exactas en mm
+(`@media print`, `print-color-adjust:exact`), copias 1/2/4/8 según la
+opción elegida. Respaldo: descarga PNG 300 DPI (1004 × 650 px) de la
+opción elegida. Nada se imprime solo: Javier toca «Imprimir» y elige
 en el diálogo del navegador (papel Carta, escala 100%, «Gráficos de
 fondo» para el amarillo). La lógica de datos/medidas vive en
 `public/tarjeta-fisica.js` (también se prueba en Node).
@@ -117,7 +131,7 @@ junto a Google Wallet y la tarjeta física impresa, para adultos y
 jóvenes que no quieran Wallet o no le entiendan.
 
 Al sumar/anular/canjear la tarjeta de Wallet se actualiza sola con
-«640 pts · te faltan 360» (sin
+«64 pts · te faltan 36» (sin
 bloquear el panel si Google falla) y los avisos segmentados llegan por
 `addMessage` a quien ya guardó su tarjeta.
 
@@ -127,7 +141,8 @@ bloquear el panel si Google falla) y los avisos segmentados llegan por
   (`/wallet/*` con secreto, compatibilidad con la versión anterior).
 - `lib/app.js` — API e interfaces (`/`, `/panel`, `/api/*`).
 - `lib/points.js` — lógica JACI Puntos: escala, x2, lotes FIFO,
-  vencimiento, hitos y migraciones sellos→puntos y x10 (reloj inyectable).
+  vencimiento, hitos y migraciones sellos→puntos y regreso /10
+  (reloj inyectable).
 - `lib/birthdays.js` — felicitación automática de cumpleaños: fecha en
   America/Cancun, regla del 29 de febrero, primer nombre y texto
   aprobado sin venta.

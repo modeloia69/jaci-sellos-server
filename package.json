@@ -12,5 +12,5 @@
     "start": "node server.js",
     "test": "node test/local-test.js && node test/app-test.js && node test/qr-test.js && node test/points-test.js && node test/birthdays-test.js && node test/tarjeta-fisica-test.js && node test/pwa-test.js"
   },
-  "version": "3.3.0"
+  "version": "3.4.0"
 }

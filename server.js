@@ -149,7 +149,7 @@ function objectIdFor(customerId) {
 }
 
 function loyaltyObjectBody(input, { includeClass = true } = {}) {
-  // JACI Puntos: «640 pts · te faltan 360». Los campos stamps/goalStamps
+  // JACI Puntos: «64 pts · te faltan 36». Los campos stamps/goalStamps
   // se siguen aceptando por compatibilidad de /wallet/*.
   const esPuntos = input.points !== undefined && input.points !== null;
   const saldo = Number(esPuntos ? input.points : input.stamps);
