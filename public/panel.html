@@ -53,55 +53,58 @@
   .tf-etiqueta{font-weight:800;color:var(--gris)}
   /* Diseño A elegido por Javier: dorado degradado premium con brillo
      diagonal suave, estilo tarjeta premium sin copiar a nadie. */
-  .tf-tarjeta{container-type:inline-size;width:min(85mm,100%);aspect-ratio:85/55;
-    border-radius:4.5cqw;overflow:hidden;position:relative;color:#111;
+  .tf-tarjeta{width:85mm;max-width:100%;height:55mm;flex:0 0 auto;
+    border-radius:3.82mm;overflow:hidden;position:relative;color:#111;
     background:linear-gradient(135deg,#ffe066,#F5C200 45%,#c99300);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   .tf-tarjeta::before{content:"";position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%)}
   .tf-tarjeta>*{position:relative;z-index:1}
-  .tf-frente{padding:6cqw;display:flex;flex-direction:column}
-  .tf-frente .tf-logo{width:34cqw;height:auto;display:block}
-  .tf-frente .tf-nombre{margin-top:auto;font-size:10.5cqw;font-weight:800;line-height:1.15;
+  .tf-frente{padding:5.1mm;display:flex;flex-direction:column}
+  .tf-frente .tf-logo{width:28.9mm;height:auto;display:block}
+  .tf-frente .tf-nombre{margin-top:auto;font-size:8.92mm;font-weight:800;line-height:1.15;
     overflow-wrap:break-word}
-  .tf-frente .tf-nombre.largo{font-size:8.2cqw}
-  .tf-unacara{padding:4.5cqw 5cqw;
-    display:flex;gap:4cqw;align-items:stretch}
+  .tf-frente .tf-nombre.largo{font-size:6.97mm}
+  .tf-unacara{padding:3.82mm 4.25mm;
+    display:flex;gap:3.4mm;align-items:stretch}
   .tf-unacara .tf-izq{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
-  .tf-unacara .tf-logo{width:15cqw;height:auto;display:block}
-  .tf-unacara .tf-nombre{font-size:7.4cqw;font-weight:800;line-height:1.15;
-    margin-top:2cqw;overflow-wrap:break-word}
-  .tf-unacara .tf-nombre.largo{font-size:6cqw}
-  .tf-unacara .tf-regla{font-size:5cqw;font-weight:700;line-height:1.25;margin-top:auto}
-  .tf-unacara .tf-contacto{font-size:5cqw;line-height:1.3;margin-top:1.2cqw}
+  .tf-unacara .tf-logo{width:12.75mm;height:auto;display:block}
+  .tf-unacara .tf-nombre{font-size:6.29mm;font-weight:800;line-height:1.15;
+    margin-top:1.7mm;overflow-wrap:break-word}
+  .tf-unacara .tf-nombre.largo{font-size:5.1mm}
+  .tf-unacara .tf-regla{font-size:4.25mm;font-weight:700;line-height:1.25;margin-top:auto}
+  .tf-unacara .tf-contacto{font-size:3.9mm;line-height:1.3;margin-top:1.02mm;white-space:nowrap}
   .tf-unacara .tf-der{flex:0 0 auto;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:2cqw}
-  .tf-unacara .tf-qr{background:#fff;padding:1.6cqw;border:.5cqw solid #ddd;border-radius:2cqw}
-  .tf-unacara .tf-qr svg{width:28cqw;height:28cqw;display:block}
-  .tf-unacara .tf-codigo{font-family:ui-monospace,monospace;font-size:5.8cqw;
-    font-weight:900;letter-spacing:.3cqw;line-height:1.1}
-  .tf-reverso{padding:4.5cqw 5cqw;
-    display:flex;gap:4cqw;align-items:center}
-  .tf-reverso .tf-qr{flex:0 0 auto;background:#fff;padding:2cqw;border:.5cqw solid #ddd;border-radius:2cqw}
-  .tf-reverso .tf-qr svg{width:32cqw;height:32cqw;display:block}
+    align-items:center;justify-content:center;gap:1.7mm}
+  .tf-unacara .tf-qr{background:#fff;padding:1.36mm;border:0.42mm solid #ddd;border-radius:1.7mm}
+  .tf-unacara .tf-qr svg{width:23.8mm;height:23.8mm;display:block}
+  .tf-unacara .tf-codigo{font-family:ui-monospace,monospace;font-size:4.93mm;
+    font-weight:900;letter-spacing:0.26mm;line-height:1.1}
+  .tf-reverso{padding:3.82mm 4.25mm;
+    display:flex;gap:3.4mm;align-items:center}
+  .tf-reverso .tf-qr{flex:0 0 auto;background:#fff;padding:1.7mm;border:0.42mm solid #ddd;border-radius:1.7mm}
+  .tf-reverso .tf-qr svg{width:27.2mm;height:27.2mm;display:block}
   .tf-reverso .tf-datos{min-width:0}
-  .tf-reverso .tf-codigo{font-family:ui-monospace,monospace;font-size:6.6cqw;
-    font-weight:900;letter-spacing:.4cqw;line-height:1.1}
-  .tf-reverso .tf-regla{font-size:5.6cqw;font-weight:700;line-height:1.25;margin-top:2.5cqw}
-  .tf-reverso .tf-contacto{font-size:5.4cqw;line-height:1.3;margin-top:2.5cqw}
-  .tf-reverso .tf-slogan{font-size:5.2cqw;font-style:italic;margin-top:1.8cqw}
+  .tf-reverso .tf-codigo{font-family:ui-monospace,monospace;font-size:5.61mm;
+    font-weight:900;letter-spacing:0.34mm;line-height:1.1}
+  .tf-reverso .tf-regla{font-size:4.76mm;font-weight:700;line-height:1.25;margin-top:2.12mm}
+  .tf-reverso .tf-contacto{font-size:3.9mm;line-height:1.3;margin-top:2.12mm;white-space:nowrap}
+  .tf-reverso .tf-slogan{font-size:4.42mm;font-style:italic;margin-top:1.53mm}
   #hoja-impresion{display:none}
   @media print{
     @page{size:letter;margin:10mm}
     body{background:#fff}
     main{display:none !important}
     #hoja-impresion{display:block}
+    #hoja-impresion{margin:0;padding:0}
     .tf-hoja{display:flex;flex-wrap:wrap;gap:6mm;align-content:flex-start;
-      page-break-after:always}
-    .tf-hoja:last-child{page-break-after:auto}
-    .tf-hoja .tf-tarjeta{width:85mm;height:55mm;flex:0 0 auto;
-      outline:.3mm dashed #999;outline-offset:1.2mm;border-radius:3mm}
+      margin:0;padding:0}
+    .tf-hoja + .tf-hoja{page-break-before:always;break-before:page}
+    .tf-hoja .tf-tarjeta{width:85mm;min-width:85mm;max-width:85mm;height:55mm;
+      min-height:55mm;max-height:55mm;flex:0 0 85mm;
+      page-break-inside:avoid;break-inside:avoid;
+      border:.3mm dashed #999;border-radius:3mm}
   }
 </style>
 </head>
@@ -811,7 +814,7 @@ async function descargarTarjetaPNG(lado) {
   const canvas = document.createElement('canvas');
   canvas.width = ancho; canvas.height = alto;
   const ctx = canvas.getContext('2d');
-  const u = ancho / 100; // 1cqw en px
+  const u = ancho / 100; // 0.85mm en px
   ctx.textBaseline = 'top';
   // Diseño A: degradado dorado premium + brillo diagonal, igual que CSS.
   function tfFondoDorado() {
