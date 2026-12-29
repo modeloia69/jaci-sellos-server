@@ -61,33 +61,44 @@
   .tf-tarjeta::before{content:"";position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%)}
   .tf-tarjeta>*{position:relative;z-index:1}
-  .tf-frente{padding:5.1mm;display:flex;flex-direction:column}
-  .tf-frente .tf-logo{width:34mm;height:auto;display:block}
-  .tf-frente .tf-nombre{margin-top:auto;font-size:8.92mm;font-weight:800;line-height:1.15;
-    overflow-wrap:break-word}
-  .tf-frente .tf-nombre.largo{font-size:6.97mm}
-  .tf-unacara{padding:3.82mm 4.25mm;
-    display:flex;gap:3.4mm;align-items:stretch}
-  .tf-unacara .tf-izq{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
-  .tf-unacara .tf-logo{width:18mm;height:auto;display:block}
-  .tf-unacara .tf-nombre{font-size:6.29mm;font-weight:800;line-height:1.15;
-    margin-top:1.7mm;overflow-wrap:break-word}
-  .tf-unacara .tf-nombre.largo{font-size:5.1mm}
-  .tf-unacara .tf-regla{font-size:3.8mm;font-weight:700;line-height:1.25;margin-top:auto}
+  .tf-frente{padding:4mm;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;gap:2.2mm}
+  .tf-frente .tf-abeja{width:25mm;height:25mm;object-fit:contain;display:block}
+  .tf-frente .tf-programa{font-size:9mm;font-weight:900;line-height:1;
+    letter-spacing:.7mm;white-space:nowrap}
+  .tf-sociales{display:flex;gap:2.2mm;align-items:center}
+  .tf-social{width:8mm;height:8mm;border-radius:50%;background:#111;color:#F5C200;
+    display:grid;place-items:center;flex:0 0 auto}
+  .tf-social svg{width:5mm;height:5mm;display:block}
+  .tf-unacara{padding:3.4mm 4mm;display:flex;gap:3.2mm;align-items:stretch}
+  .tf-unacara .tf-izq{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center}
+  .tf-unacara .tf-abeja{width:16mm;height:16mm;object-fit:contain;display:block}
+  .tf-unacara .tf-programa{font-size:5.4mm;font-weight:900;line-height:1.05;
+    letter-spacing:.35mm;white-space:nowrap;margin-top:1mm}
+  .tf-unacara .tf-nombre{font-size:5mm;font-weight:800;line-height:1.12;
+    margin-top:2mm;overflow-wrap:break-word}
+  .tf-unacara .tf-nombre.largo{font-size:4.2mm}
+  .tf-unacara .tf-regla{font-size:3.35mm;font-weight:700;line-height:1.2;margin-top:1.6mm}
   .tf-unacara .tf-der{flex:0 0 auto;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:1.7mm}
-  .tf-unacara .tf-qr{background:#fff;padding:1.36mm;border:0.42mm solid #ddd;border-radius:1.7mm}
-  .tf-unacara .tf-qr svg{width:24.5mm;height:24.5mm;display:block}
-  .tf-unacara .tf-codigo{font-family:ui-monospace,monospace;font-size:5.5mm;
-    font-weight:900;letter-spacing:0.18mm;line-height:1.1}
-  .tf-reverso{padding:3.82mm 4.25mm;
-    display:flex;gap:3.4mm;align-items:center}
+    align-items:center;justify-content:center;gap:1.45mm}
+  .tf-unacara .tf-qr{background:#fff;padding:1.25mm;border:0.42mm solid #ddd;border-radius:1.7mm}
+  .tf-unacara .tf-qr svg{width:23.5mm;height:23.5mm;display:block}
+  .tf-unacara .tf-codigo{font-family:ui-monospace,monospace;font-size:4.8mm;
+    font-weight:900;letter-spacing:0.1mm;line-height:1.1;white-space:nowrap}
+  .tf-unacara .tf-social{width:7mm;height:7mm}
+  .tf-unacara .tf-social svg{width:4.4mm;height:4.4mm}
+  .tf-reverso{padding:3.82mm 4.25mm;display:flex;gap:3.6mm;align-items:center}
   .tf-reverso .tf-qr{flex:0 0 auto;background:#fff;padding:1.7mm;border:0.42mm solid #ddd;border-radius:1.7mm}
   .tf-reverso .tf-qr svg{width:27.2mm;height:27.2mm;display:block}
   .tf-reverso .tf-datos{min-width:0}
-  .tf-reverso .tf-codigo{font-family:ui-monospace,monospace;font-size:5.6mm;
-    font-weight:900;letter-spacing:0.12mm;line-height:1.1;white-space:nowrap}
-  .tf-reverso .tf-regla{font-size:4.2mm;font-weight:700;line-height:1.25;margin-top:2.12mm}
+  .tf-reverso .tf-nombre{font-size:6.2mm;font-weight:900;line-height:1.12;
+    overflow-wrap:break-word}
+  .tf-reverso .tf-nombre.largo{font-size:5.1mm}
+  .tf-reverso .tf-codigo{font-family:ui-monospace,monospace;font-size:5.2mm;
+    font-weight:900;letter-spacing:0.08mm;line-height:1.1;white-space:nowrap;margin-top:1.7mm}
+  .tf-reverso .tf-regla{font-size:3.8mm;font-weight:700;line-height:1.22;margin-top:1.7mm}
+  .tf-reverso .tf-sociales{margin-top:2.4mm}
   #hoja-impresion{display:none}
   @media print{
     @page{size:letter;margin:10mm}
@@ -167,19 +178,19 @@
       toques «Imprimir».</p>
       <label for="tf-modo">¿Cómo la quieres imprimir?</label>
       <select id="tf-modo">
+        <option value="doble" selected>Frente y reverso</option>
         <option value="una">Una sola cara (todo de un lado)</option>
-        <option value="doble">Frente y reverso</option>
       </select>
       <div class="tf-vista">
-        <div id="tf-bloque-unacara">
+        <div id="tf-bloque-unacara" class="oculto">
           <div class="tf-etiqueta">Una sola cara</div>
           <div id="tf-unacara"></div>
         </div>
-        <div id="tf-bloque-frente" class="oculto">
+        <div id="tf-bloque-frente">
           <div class="tf-etiqueta">Frente</div>
           <div id="tf-frente"></div>
         </div>
-        <div id="tf-bloque-reverso" class="oculto">
+        <div id="tf-bloque-reverso">
           <div class="tf-etiqueta">Reverso</div>
           <div id="tf-reverso"></div>
         </div>
@@ -192,14 +203,14 @@
         <option value="8">8 tarjetas</option>
       </select>
       <p class="meta">Pensada para <b>papel carta común</b>, sin impresora
-      especial: una sola cara, recortas por la guía punteada y listo;
-      enmicada dura más. En el diálogo de impresión deja papel
-      <b>Carta</b>, escala <b>100%</b> y activa <b>«Gráficos de fondo»</b>
-      para que salga el amarillo.</p>
+      especial: recortas por la guía punteada y listo; enmicada dura más.
+      En el diálogo de impresión deja papel <b>Carta</b>, escala
+      <b>100%</b> y activa <b>«Gráficos de fondo»</b> para que salga el
+      dorado.</p>
       <div class="fila">
         <button class="btn" id="btn-tf-imprimir" type="button">🖨️ Imprimir</button>
-        <button class="btn suave" id="btn-tf-png-frente" type="button">Descargar PNG</button>
-        <button class="btn suave oculto" id="btn-tf-png-reverso" type="button">Descargar reverso PNG</button>
+        <button class="btn suave" id="btn-tf-png-frente" type="button">Descargar frente PNG</button>
+        <button class="btn suave" id="btn-tf-png-reverso" type="button">Descargar reverso PNG</button>
         <button class="btn suave" id="btn-tf-cerrar" type="button">Cerrar</button>
       </div>
     </section>
@@ -674,10 +685,11 @@ $('btn-escanear').onclick = abrirEscaner;
 $('btn-cerrar-escaner').onclick = detenerEscaner;
 
 // ---- Tarjeta física imprimible (85 x 55 mm) ----
-// Logo una sola vez en toda la tarjeta. Una sola cara con todo, o
-// frente amarillo con logo y nombre grande + reverso con el QR del
-// código del cliente (el mismo que lee el escáner del panel).
-// Sin PIN, teléfono ni cumpleaños. Nada se imprime solo.
+// Diseño aprobado por Javier: frente limpio solo con la abeja y
+// «JACI PUNTOS» centrados; atrás QR, nombre, número, regla corta e
+// iconos de redes (solo iconos, sin usuarios inventados). Una sola
+// cara combina todo sin apretar. Sin PIN, teléfono ni cumpleaños.
+// Nada se imprime solo.
 let tfDatos = null;
 
 function tfQR(texto) {
@@ -686,25 +698,38 @@ function tfQR(texto) {
   qr.make();
   return qr;
 }
+function tfSociales() {
+  // Solo iconos dibujados en SVG: Facebook, Instagram y TikTok.
+  // Sin usuarios ni enlaces inventados.
+  return '<div class="tf-sociales" aria-label="Facebook, Instagram y TikTok">' +
+    '<span class="tf-social" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path fill="currentColor" d="M13.4 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3h2.4v7h2.5z"/></svg></span>' +
+    '<span class="tf-social" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">' +
+    '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/>' +
+    '<circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></span>' +
+    '<span class="tf-social" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path fill="currentColor" d="M16.6 3c.4 2 1.7 3.4 3.9 3.6v3c-1.5 0-2.8-.5-3.9-1.3v6.2c0 3.4-2.3 5.5-5.3 5.5A5.2 5.2 0 0 1 6 14.8c0-3 2.4-5.3 5.6-5.1v3.1c-1.4-.3-2.6.6-2.6 2 0 1.2 1 2.1 2.2 2.1 1.4 0 2.4-1 2.4-2.7V3h3z"/></svg></span>' +
+    '</div>';
+}
 function crearFrente(d) {
-  // Logo una sola vez en toda la tarjeta: sin abeja ni texto repetidos.
+  // Frente limpio aprobado: solo la abeja y «JACI PUNTOS», centrados.
   const div = document.createElement('div');
   div.className = 'tf-tarjeta tf-frente';
   div.innerHTML =
-    '<img class="tf-logo" src="/logo-transparente.png" alt="JACI">' +
-    '<div class="tf-nombre' + (d.nombre.length > 22 ? ' largo' : '') + '">' +
-    esc(d.nombre) + '</div>';
+    '<img class="tf-abeja" src="/abeja.png" alt="Abeja JACI">' +
+    '<div class="tf-programa">' + esc(d.programa) + '</div>';
   return div;
 }
 function crearUnaCara(d) {
-  // Todo de un lado y con pocos datos: logo una vez, nombre, QR
-  // grande con código y regla corta. Sin datos sensibles.
+  // Secundaria: abeja + JACI PUNTOS con QR, nombre, número e iconos,
+  // sin apretar y sin datos sensibles.
   const div = document.createElement('div');
   div.className = 'tf-tarjeta tf-unacara';
   const izq = document.createElement('div');
   izq.className = 'tf-izq';
   izq.innerHTML =
-    '<img class="tf-logo" src="/logo-transparente.png" alt="JACI">' +
+    '<img class="tf-abeja" src="/abeja.png" alt="Abeja JACI">' +
+    '<div class="tf-programa">' + esc(d.programa) + '</div>' +
     '<div class="tf-nombre' + (d.nombre.length > 22 ? ' largo' : '') + '">' +
     esc(d.nombre) + '</div>' +
     '<div class="tf-regla">' + esc(d.regla) + '</div>';
@@ -719,7 +744,9 @@ function crearUnaCara(d) {
   const codigo = document.createElement('div');
   codigo.className = 'tf-codigo';
   codigo.textContent = d.codigo;
-  der.append(qrBox, codigo);
+  const sociales = document.createElement('div');
+  sociales.innerHTML = tfSociales();
+  der.append(qrBox, codigo, sociales.firstElementChild);
   div.append(izq, der);
   return div;
 }
@@ -747,8 +774,11 @@ function crearReverso(d) {
   const datos = document.createElement('div');
   datos.className = 'tf-datos';
   datos.innerHTML =
+    '<div class="tf-nombre' + (d.nombre.length > 22 ? ' largo' : '') + '">' +
+    esc(d.nombre) + '</div>' +
     '<div class="tf-codigo">' + esc(d.codigo) + '</div>' +
-    '<div class="tf-regla">' + esc(d.regla) + '</div>';
+    '<div class="tf-regla">' + esc(d.regla) + '</div>' +
+    tfSociales();
   div.append(qrBox, datos);
   return div;
 }
@@ -822,81 +852,122 @@ async function descargarTarjetaPNG(lado) {
     brillo.addColorStop(0.6, 'rgba(255,255,255,0)');
     ctx.fillStyle = brillo; ctx.fillRect(0, 0, ancho, alto);
   }
+  function tfTextoEnLineas(texto, x, y, anchoMax, salto, maxLineas) {
+    const palabras = String(texto).split(' ');
+    const lineas = [];
+    let linea = '';
+    for (const palabra of palabras) {
+      const candidata = linea ? linea + ' ' + palabra : palabra;
+      if (ctx.measureText(candidata).width > anchoMax && linea) {
+        lineas.push(linea); linea = palabra;
+      } else linea = candidata;
+    }
+    if (linea) lineas.push(linea);
+    const visibles = lineas.slice(0, maxLineas);
+    if (lineas.length > maxLineas) {
+      visibles[maxLineas - 1] = lineas.slice(maxLineas - 1).join(' ');
+    }
+    for (const visible of visibles) {
+      ctx.fillText(visible, x, y, anchoMax); y += salto;
+    }
+    return y;
+  }
+  function tfDibujarQR(qx, qy, qrPx, margen) {
+    const qr = tfQR(d.qrTexto);
+    const n = qr.getModuleCount();
+    const celda = (qrPx - margen * 2) / n;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(qx, qy, qrPx, qrPx);
+    ctx.fillStyle = '#111';
+    for (let y = 0; y < n; y += 1) {
+      for (let x = 0; x < n; x += 1) {
+        if (qr.isDark(y, x)) {
+          ctx.fillRect(qx + margen + x * celda, qy + margen + y * celda,
+            Math.ceil(celda), Math.ceil(celda));
+        }
+      }
+    }
+  }
+  function tfDibujarSociales(x, y, diametro) {
+    // Facebook, Instagram y TikTok solo como iconos, sin usuarios.
+    const paso = diametro + 2.6 * u;
+    for (let i = 0; i < 3; i += 1) {
+      const cx = x + i * paso + diametro / 2;
+      const cy = y + diametro / 2;
+      ctx.beginPath(); ctx.arc(cx, cy, diametro / 2, 0, Math.PI * 2);
+      ctx.fillStyle = '#111'; ctx.fill();
+      ctx.fillStyle = '#F5C200'; ctx.strokeStyle = '#F5C200';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (i === 0) {
+        ctx.font = '900 ' + diametro * 0.72 + 'px system-ui, sans-serif';
+        ctx.fillText('f', cx, cy + diametro * 0.04);
+      } else if (i === 1) {
+        const lado = diametro * 0.58;
+        ctx.lineWidth = Math.max(2, diametro * 0.09);
+        ctx.beginPath();
+        ctx.roundRect(cx - lado / 2, cy - lado / 2, lado, lado, lado * 0.28);
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, lado * 0.22, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx + lado * 0.32, cy - lado * 0.32,
+          diametro * 0.045, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.font = '900 ' + diametro * 0.66 + 'px system-ui, sans-serif';
+        ctx.fillText('♪', cx, cy);
+      }
+    }
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  }
   try {
     if (lado === 'frente') {
-      // Logo una sola vez y nombre grande, sin abeja ni texto repetidos.
+      // Frente limpio: solo abeja y JACI PUNTOS, bien centrados.
       tfFondoDorado();
-      const logo = await tfCargarImagen('/logo-transparente.png');
-      ctx.drawImage(logo, 6 * u, 6 * u, 40 * u, 40 * u * logo.height / logo.width);
-      ctx.fillStyle = '#111';
-      ctx.font = '800 ' + (d.nombre.length > 22 ? 8.2 : 10.5) * u + 'px system-ui, sans-serif';
-      ctx.fillText(d.nombre, 6 * u, alto - 17 * u, ancho - 12 * u);
-    } else if (lado === 'unacara') {
-      // Todo de un lado: logo una vez, nombre, regla corta y QR.
-      tfFondoDorado();
-      const logo = await tfCargarImagen('/logo-transparente.png');
-      ctx.drawImage(logo, 5 * u, 4.5 * u, 21.2 * u, 21.2 * u * logo.height / logo.width);
-      ctx.fillStyle = '#111';
-      ctx.font = '800 ' + (d.nombre.length > 22 ? 6 : 7.4) * u + 'px system-ui, sans-serif';
-      ctx.fillText(d.nombre, 5 * u, 24 * u, 54 * u);
-      ctx.font = '700 ' + 4.5 * u + 'px system-ui, sans-serif';
-      const palabras = d.regla.split(' ');
-      let linea = ''; let ly = 40 * u;
-      for (const palabra of palabras) {
-        if (ctx.measureText(linea + ' ' + palabra).width > 54 * u && linea) {
-          ctx.fillText(linea, 5 * u, ly); ly += 6.4 * u; linea = palabra;
-        } else { linea = linea ? linea + ' ' + palabra : palabra; }
-      }
-      if (linea) { ctx.fillText(linea, 5 * u, ly); ly += 6.4 * u; }
-      const qr = tfQR(d.qrTexto);
-      const n = qr.getModuleCount();
-      const qrPx = 31.2 * u; const margen = 1.6 * u;
-      const celda = (qrPx - margen * 2) / n;
-      const qx = ancho - 5 * u - qrPx; const qy = 7 * u;
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(qx, qy, qrPx, qrPx);
-      ctx.fillStyle = '#111';
-      for (let y = 0; y < n; y += 1) {
-        for (let x = 0; x < n; x += 1) {
-          if (qr.isDark(y, x)) {
-            ctx.fillRect(qx + margen + x * celda, qy + margen + y * celda,
-              Math.ceil(celda), Math.ceil(celda));
-          }
-        }
-      }
-      ctx.font = '900 ' + 6.5 * u + 'px ui-monospace, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(d.codigo, qx + qrPx / 2, qy + qrPx + 2 * u);
+      const abeja = await tfCargarImagen('/abeja.png');
+      const tam = 29.4 * u;
+      ctx.drawImage(abeja, (ancho - tam) / 2, 6 * u, tam, tam);
+      ctx.fillStyle = '#111'; ctx.textAlign = 'center';
+      ctx.font = '900 ' + 10.6 * u + 'px system-ui, sans-serif';
+      ctx.fillText(d.programa, ancho / 2, 39 * u);
       ctx.textAlign = 'left';
-    } else {
+    } else if (lado === 'unacara') {
+      // Secundaria: abeja + JACI PUNTOS, nombre/regla y QR/número/iconos.
       tfFondoDorado();
-      const qr = tfQR(d.qrTexto);
-      const n = qr.getModuleCount();
-      const qrPx = 37 * u; const margen = 2 * u;
-      const celda = (qrPx - margen * 2) / n;
+      const abeja = await tfCargarImagen('/abeja.png');
+      const tam = 18.8 * u;
+      ctx.drawImage(abeja, 18 * u, 3.5 * u, tam, tam);
+      ctx.fillStyle = '#111'; ctx.textAlign = 'center';
+      ctx.font = '900 ' + 6.35 * u + 'px system-ui, sans-serif';
+      ctx.fillText(d.programa, 27.4 * u, 23.2 * u);
+      ctx.font = '800 ' + (d.nombre.length > 22 ? 4.9 : 5.9) * u +
+        'px system-ui, sans-serif';
+      let ly = tfTextoEnLineas(d.nombre, 27.4 * u, 31.5 * u, 49 * u, 6.2 * u, 2);
+      ctx.font = '700 ' + 3.95 * u + 'px system-ui, sans-serif';
+      tfTextoEnLineas(d.regla, 27.4 * u, Math.max(ly + 1 * u, 45 * u),
+        49 * u, 5 * u, 2);
+      ctx.textAlign = 'left';
+      const qrPx = 27.6 * u;
+      const qx = ancho - 4.7 * u - qrPx;
+      tfDibujarQR(qx, 4 * u, qrPx, 1.5 * u);
+      ctx.fillStyle = '#111'; ctx.textAlign = 'center';
+      ctx.font = '900 ' + 5.65 * u + 'px ui-monospace, monospace';
+      ctx.fillText(d.codigo, qx + qrPx / 2, 33.2 * u);
+      ctx.textAlign = 'left';
+      tfDibujarSociales(qx + (qrPx - 27.4 * u) / 2, 41.5 * u, 8.2 * u);
+    } else {
+      // Atrás: QR grande, nombre, número, regla corta e iconos sociales.
+      tfFondoDorado();
+      const qrPx = 37 * u;
       const qx = 5 * u; const qy = (alto - qrPx) / 2;
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(qx, qy, qrPx, qrPx);
+      tfDibujarQR(qx, qy, qrPx, 2 * u);
+      const tx = qx + qrPx + 4.2 * u;
+      const anchoDatos = ancho - tx - 5 * u;
       ctx.fillStyle = '#111';
-      for (let y = 0; y < n; y += 1) {
-        for (let x = 0; x < n; x += 1) {
-          if (qr.isDark(y, x)) {
-            ctx.fillRect(qx + margen + x * celda, qy + margen + y * celda,
-              Math.ceil(celda), Math.ceil(celda));
-          }
-        }
-      }
-      const tx = qx + qrPx + 4 * u;
-      ctx.fillStyle = '#111';
-      ctx.font = '900 ' + 6.6 * u + 'px ui-monospace, monospace';
-      ctx.fillText(d.codigo, tx, 8 * u);
-      ctx.font = '700 ' + 4.9 * u + 'px system-ui, sans-serif';
-      const palabras = d.regla.split(' ');
-      let linea = ''; let ly = 19 * u;
-      for (const p of palabras) {
-        if (ctx.measureText(linea + ' ' + p).width > ancho - tx - 5 * u && linea) {
-          ctx.fillText(linea, tx, ly); ly += 7 * u; linea = p;
-        } else { linea = linea ? linea + ' ' + p : p; }
-      }
-      if (linea) { ctx.fillText(linea, tx, ly); ly += 7 * u; }
+      ctx.font = '900 ' + (d.nombre.length > 22 ? 5.8 : 7.3) * u +
+        'px system-ui, sans-serif';
+      let ly = tfTextoEnLineas(d.nombre, tx, 5.5 * u, anchoDatos, 7.6 * u, 3);
+      ctx.font = '900 ' + 6.1 * u + 'px ui-monospace, monospace';
+      ctx.fillText(d.codigo, tx, ly + 1.5 * u);
+      ctx.font = '700 ' + 4.5 * u + 'px system-ui, sans-serif';
+      ly = tfTextoEnLineas(d.regla, tx, ly + 10.5 * u, anchoDatos, 5.8 * u, 2);
+      tfDibujarSociales(tx, Math.min(ly + 2 * u, alto - 12.5 * u), 9.4 * u);
     }
   } catch (e) {
     errorPanel('No se pudo generar el PNG. Prueba con el botón Imprimir.');

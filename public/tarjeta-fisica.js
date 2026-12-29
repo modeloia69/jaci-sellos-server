@@ -40,7 +40,8 @@
       nombre: nombre,
       codigo: codigo,
       qrTexto: codigo,
-      programa: 'JACI Puntos',
+      programa: 'JACI PUNTOS',
+      redes: ['facebook', 'instagram', 'tiktok'],
       regla: reglaCorta(config),
       anchoMm: ANCHO_MM,
       altoMm: ALTO_MM,
@@ -49,8 +50,9 @@
 
   var MODOS = ['una', 'doble'];
 
-  // Cómo se reparte la hoja carta. Modo «una»: todo en una sola cara,
-  // una hoja con n tarjetas completas. Modo «doble»: 1 tarjeta lleva
+  // Cómo se reparte la hoja carta. Modo principal «doble»: frente y
+  // reverso. Modo secundario «una»: todo en una sola cara, una hoja
+  // con n tarjetas completas. En «doble», 1 tarjeta lleva
   // frente y reverso en la misma hoja (se recortan y se pegan espalda
   // con espalda); con varias copias va una hoja de frentes y otra de
   // reversos, en la misma posición, para imprimir por los dos lados.
