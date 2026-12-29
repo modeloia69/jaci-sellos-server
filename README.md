@@ -1,19 +1,23 @@
-# JaCi Puntos — app completa en Render (dos interfaces)
+# JACI Puntos — app completa en Render (dos interfaces)
 
-App de tarjeta de sellos de **Impresiones y diseños Jaci** con dos
+App de tarjeta de sellos de **Impresiones y diseños JACI** con dos
 interfaces separadas sobre el mismo servidor:
 
 | Interfaz | Ruta | Para quién |
 |---|---|---|
-| Cliente | `/` | Registro, su tarjeta con saldo de puntos, progreso y QR, reingreso con teléfono + código, botón «Añadir a Google Wallet». Nada del panel. |
-| Panel | `/panel` | Solo equipo JaCi, con PIN: sumar puntos por monto, anular, canjear, avisos, estadísticas, QR de mostrador, equipo y configuración. Este enlace no se comparte con clientes. |
+| Cliente | `/` | Registro, su tarjeta con saldo de puntos, progreso y QR, reingreso con teléfono + PIN de 4 dígitos, botón «Añadir a Google Wallet». Nada del panel. |
+| Panel | `/panel` | Solo equipo JACI, con PIN: sumar puntos por monto, anular, canjear, avisos, estadísticas, QR de mostrador, equipo y configuración. Este enlace no se comparte con clientes. |
 
-Esquema JaCi Puntos aprobado por Javier el 2026-12-28 (editable desde
-el panel): **1 punto por cada $10 MXN, sin mínimo** (todo suma, copias
-también; redondeo piso a cada $10 completos con mínimo 1 punto por
-compra registrada: $5→1, $30→3, $250→25). **100 puntos = premio a
-elegir**: taza personalizada gratis o $50 de descuento; al canjear se
-descuentan 100 y los puntos extra no se pierden. Bienvenida: 10 puntos.
+Esquema JACI Puntos aprobado por Javier el 2026-12-28, números
+grandes e hitos (editable desde el panel): **1 punto por cada $1 MXN,
+sin mínimo** (todo suma, copias también: $30→30, $250→250).
+**1,000 puntos = premio a elegir**: taza personalizada gratis o $50 de
+descuento; al canjear se descuentan 1,000 y los puntos extra no se
+pierden. Bienvenida: 100 puntos. Hitos celebrados en el camino:
+250 🐝 «Ya eres cliente JACI», 500 🍯 mitad del camino, 750 ⭐ ya
+casi y 1,000 🎁 premio listo, con aviso automático (web + Wallet) una
+vez por hito y ciclo, sin contar contra el límite de promos. Mismo
+costo que la escala anterior (1 pt/$10, meta 100): solo percepción.
 Vigencia: 12 meses por lote (FIFO al canjear: primero vencen, primero
 se gastan). Promo puntos dobles x2 activable en Configuración con
 fecha de fin. En el panel Javier escribe el monto y los puntos se
@@ -24,7 +28,7 @@ Felicitación automática de cumpleaños (pedido de Javier 2026-12-28,
 **America/Cancun**, cada cliente con fecha registrada recibe una sola
 felicitación personalizada por año — título «🎂 ¡Feliz cumpleaños,
 {nombre}!» y cuerpo «Que hoy te consientan mucho y la pases de lo
-mejor con los tuyos. Un abrazo de parte de JaCi. 🐝», sin puntos, sin
+mejor con los tuyos. Un abrazo de parte de JACI. 🐝», sin puntos, sin
 premio y sin venta. Llega a su tarjeta web y por `addMessage` a Google
 Wallet si la guardó. Quien nació un **29 de febrero** la recibe el
 **28 de febrero en años no bisiestos** (el 29 en bisiestos). En
@@ -41,10 +45,30 @@ falló. El candado idempotente es la tabla `jaci_birthday_greetings`
 sola. Las columnas `kind`/`automatic` de `jaci_notices` se agregan con
 `ALTER ... IF NOT EXISTS`, sin borrar datos.
 
-Migración: al arrancar, cada cliente anterior convierte sus sellos a
-puntos (1 sello = 20 puntos; premio listo = 100) en un lote que vence a
-los 12 meses. Es idempotente (`points_migrated`), no borra clientes ni
-historial; `stamps`/`rewards_available` quedan como registro histórico.
+Migraciones al arrancar, idempotentes y sin borrar datos: sellos →
+puntos (1 sello = 200 puntos; premio listo = 1,000, lote a 12 meses,
+`points_migrated`) y escala anterior → números grandes x10 una sola
+vez (`scaleVersion` en la configuración: lotes, resto, delta del
+historial y configuración se multiplican; los hitos ya alcanzados se
+marcan sin mandar aviso). `stamps`/`rewards_available` quedan como
+registro histórico.
+
+PIN del cliente (pedido de Javier 2026-12-28): al registrarse crea su
+PIN de 4 dígitos con confirmación y deja su cumpleaños obligatorio
+(«para felicitarte y recuperar tu PIN»). Reingreso: teléfono + PIN;
+el código `JACI-XXXXXX` queda solo como identificador/QR para escanear
+en el panel. PIN con hash scrypt+salt; 5 intentos fallidos bloquean
+15 minutos. Cliente viejo sin PIN: entra una vez con su código, crea
+su PIN y agrega su cumpleaños si no lo tenía. **PIN olvidado se
+resuelve en automático, sin Javier**: teléfono + fecha de nacimiento
+registrada → PIN nuevo ahí mismo (`POST /api/recover-pin`, error
+genérico que no revela si el teléfono existe, intentos limitados con
+bloqueo, auditoría `pin_recovered` visible en el panel y sesiones
+anteriores invalidadas vía `pin_version`). WhatsApp queda solo como
+último recurso chiquito en esa pantalla. Javier también puede
+restablecer el PIN desde el panel (botón en la tarjeta del cliente,
+con auditoría `pin_reset`) como respaldo. Sesión recordada 180 días
+con botón salir.
 
 Google Wallet: clase aprobada `3388000000023273989.jaci-sellos`. Solo
 Google; en iPhone se usa la tarjeta web. Sin NFC: todo por QR/código.
@@ -56,7 +80,7 @@ La cámara exige HTTPS (`getUserMedia`): en Render lo hay; en local
 funciona en `localhost`. Si el permiso se niega o no hay cámara, el
 panel lo dice y queda la búsqueda manual.
 Al sumar/anular/canjear la tarjeta de Wallet se actualiza sola con
-«64 pts · te faltan 36» (sin
+«640 pts · te faltan 360» (sin
 bloquear el panel si Google falla) y los avisos segmentados llegan por
 `addMessage` a quien ya guardó su tarjeta.
 
@@ -65,15 +89,15 @@ bloquear el panel si Google falla) y los avisos segmentados llegan por
 - `server.js` — arranque, `/health`, `/logo.png` y puente Google Wallet
   (`/wallet/*` con secreto, compatibilidad con la versión anterior).
 - `lib/app.js` — API e interfaces (`/`, `/panel`, `/api/*`).
-- `lib/points.js` — lógica JaCi Puntos: redondeo, x2, lotes FIFO,
-  vencimiento y migración sellos→puntos (reloj inyectable para pruebas).
+- `lib/points.js` — lógica JACI Puntos: escala, x2, lotes FIFO,
+  vencimiento, hitos y migraciones sellos→puntos y x10 (reloj inyectable).
 - `lib/birthdays.js` — felicitación automática de cumpleaños: fecha en
   America/Cancun, regla del 29 de febrero, primer nombre y texto
   aprobado sin venta.
 - `lib/db.js` — datos: Postgres de Neon con `DATABASE_URL`; sin ella,
   memoria temporal **solo para pruebas locales**.
 - `public/cliente.html`, `public/panel.html` — interfaces (CSS/JS en el
-  mismo archivo, marca JaCi amarillo `#F5C200`).
+  mismo archivo, marca JACI amarillo `#F5C200`).
 - `public/qrcode.js` + `public/qrcode-utf8.js` — generador QR de
   Kazuhiko Arase (MIT), vendorizado para no sumar dependencias npm.
 - `public/jsQR.js` (+ `public/LICENSE-jsQR.txt`) — lector QR jsQR

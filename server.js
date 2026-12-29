@@ -1,6 +1,6 @@
 'use strict';
 /*
- * JaCi Puntos - app completa con dos interfaces separadas:
+ * JACI Puntos - app completa con dos interfaces separadas:
  * - Cliente en `/` y panel del equipo en `/panel` (lib/app.js), con
  *   clientes/puntos en Postgres de Neon (DATABASE_URL; sin ella, memoria
  *   temporal solo para pruebas locales).
@@ -149,7 +149,7 @@ function objectIdFor(customerId) {
 }
 
 function loyaltyObjectBody(input, { includeClass = true } = {}) {
-  // JaCi Puntos: «64 pts · te faltan 36». Los campos stamps/goalStamps
+  // JACI Puntos: «640 pts · te faltan 360». Los campos stamps/goalStamps
   // se siguen aceptando por compatibilidad de /wallet/*.
   const esPuntos = input.points !== undefined && input.points !== null;
   const saldo = Number(esPuntos ? input.points : input.stamps);
@@ -302,7 +302,7 @@ function validateCardInput(input) {
   }
 }
 
-// ---------- App JaCi Puntos (cliente `/` + panel `/panel`) ----------
+// ---------- App JACI Puntos (cliente `/` + panel `/panel`) ----------
 const { createApp } = require('./lib/app');
 // sharedSecret: el mismo de /wallet/*, para POST /api/cron/birthdays.
 const app = createApp(
@@ -360,7 +360,7 @@ const server = http.createServer(async (req, res) => {
           loyaltyObjectBody(input, { includeClass: false }));
         if (!patched.ok) throw googleError(patched, 'actualizar la tarjeta');
         if (input.message) {
-          const header = input.message.header || 'JaCi Puntos';
+          const header = input.message.header || 'JACI Puntos';
           const bodyText = input.message.body || String(input.message);
           await addMessage(input.customerId, header, bodyText);
         }

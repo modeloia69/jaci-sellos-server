@@ -12,5 +12,5 @@
     "start": "node server.js",
     "test": "node test/local-test.js && node test/app-test.js && node test/qr-test.js && node test/points-test.js && node test/birthdays-test.js"
   },
-  "version": "3.0.0"
+  "version": "3.1.0"
 }
