@@ -51,16 +51,22 @@
   /* ---- Tarjeta física 85 x 55 mm (letra grande para adultos) ---- */
   .tf-vista{display:grid;gap:14px;justify-items:center;margin:14px 0}
   .tf-etiqueta{font-weight:800;color:var(--gris)}
+  /* Diseño A elegido por Javier: dorado degradado premium con brillo
+     diagonal suave, estilo tarjeta premium sin copiar a nadie. */
   .tf-tarjeta{container-type:inline-size;width:min(85mm,100%);aspect-ratio:85/55;
     border-radius:4.5cqw;overflow:hidden;position:relative;color:#111;
+    background:linear-gradient(135deg,#ffe066,#F5C200 45%,#c99300);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .tf-frente{background:var(--amarillo);padding:6cqw;display:flex;flex-direction:column}
+  .tf-tarjeta::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%)}
+  .tf-tarjeta>*{position:relative;z-index:1}
+  .tf-frente{padding:6cqw;display:flex;flex-direction:column}
   .tf-frente .tf-logo{width:34cqw;height:auto;display:block}
   .tf-frente .tf-nombre{margin-top:auto;font-size:9.5cqw;font-weight:800;line-height:1.15;
     overflow-wrap:break-word}
   .tf-frente .tf-nombre.largo{font-size:7.4cqw}
-  .tf-unacara{background:#fff;border:.6cqw solid #111;padding:5cqw 6cqw;
+  .tf-unacara{padding:5cqw 6cqw;
     display:flex;gap:5cqw;align-items:stretch}
   .tf-unacara .tf-izq{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
   .tf-unacara .tf-logo{width:20cqw;height:auto;display:block}
@@ -75,7 +81,7 @@
   .tf-unacara .tf-qr svg{width:30cqw;height:30cqw;display:block}
   .tf-unacara .tf-codigo{font-family:ui-monospace,monospace;font-size:5.4cqw;
     font-weight:900;letter-spacing:.3cqw;line-height:1.1}
-  .tf-reverso{background:#fff;border:.6cqw solid #111;padding:5cqw 6cqw;
+  .tf-reverso{padding:5cqw 6cqw;
     display:flex;gap:5cqw;align-items:center}
   .tf-reverso .tf-qr{flex:0 0 auto;background:#fff;padding:2cqw;border:.5cqw solid #ddd;border-radius:2cqw}
   .tf-reverso .tf-qr svg{width:34cqw;height:34cqw;display:block}
@@ -807,10 +813,22 @@ async function descargarTarjetaPNG(lado) {
   const ctx = canvas.getContext('2d');
   const u = ancho / 100; // 1cqw en px
   ctx.textBaseline = 'top';
+  // Diseño A: degradado dorado premium + brillo diagonal, igual que CSS.
+  function tfFondoDorado() {
+    const g = ctx.createLinearGradient(0, 0, ancho, alto);
+    g.addColorStop(0, '#ffe066'); g.addColorStop(0.45, '#F5C200');
+    g.addColorStop(1, '#c99300');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, ancho, alto);
+    const brillo = ctx.createLinearGradient(0, 0, ancho, 0);
+    brillo.addColorStop(0.3, 'rgba(255,255,255,0)');
+    brillo.addColorStop(0.45, 'rgba(255,255,255,.35)');
+    brillo.addColorStop(0.6, 'rgba(255,255,255,0)');
+    ctx.fillStyle = brillo; ctx.fillRect(0, 0, ancho, alto);
+  }
   try {
     if (lado === 'frente') {
       // Logo una sola vez y nombre grande, sin abeja ni texto repetidos.
-      ctx.fillStyle = '#F5C200'; ctx.fillRect(0, 0, ancho, alto);
+      tfFondoDorado();
       const logo = await tfCargarImagen('/logo-transparente.png');
       ctx.drawImage(logo, 6 * u, 6 * u, 34 * u, 34 * u * logo.height / logo.width);
       ctx.fillStyle = '#111';
@@ -818,9 +836,7 @@ async function descargarTarjetaPNG(lado) {
       ctx.fillText(d.nombre, 6 * u, alto - 16 * u, ancho - 12 * u);
     } else if (lado === 'unacara') {
       // Todo de un lado: logo una vez, nombre, regla, WhatsApp y QR.
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, ancho, alto);
-      ctx.strokeStyle = '#111'; ctx.lineWidth = 0.6 * u;
-      ctx.strokeRect(0.3 * u, 0.3 * u, ancho - 0.6 * u, alto - 0.6 * u);
+      tfFondoDorado();
       const logo = await tfCargarImagen('/logo-transparente.png');
       ctx.drawImage(logo, 6 * u, 5 * u, 20 * u, 20 * u * logo.height / logo.width);
       ctx.fillStyle = '#111';
@@ -842,6 +858,7 @@ async function descargarTarjetaPNG(lado) {
       const qrPx = 33.2 * u; const margen = 1.6 * u;
       const celda = (qrPx - margen * 2) / n;
       const qx = ancho - 6 * u - qrPx; const qy = 8 * u;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(qx, qy, qrPx, qrPx);
       ctx.fillStyle = '#111';
       for (let y = 0; y < n; y += 1) {
         for (let x = 0; x < n; x += 1) {
@@ -856,14 +873,13 @@ async function descargarTarjetaPNG(lado) {
       ctx.fillText(d.codigo, qx + qrPx / 2, qy + qrPx + 2 * u);
       ctx.textAlign = 'left';
     } else {
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, ancho, alto);
-      ctx.strokeStyle = '#111'; ctx.lineWidth = 0.6 * u;
-      ctx.strokeRect(0.3 * u, 0.3 * u, ancho - 0.6 * u, alto - 0.6 * u);
+      tfFondoDorado();
       const qr = tfQR(d.qrTexto);
       const n = qr.getModuleCount();
       const qrPx = 38 * u; const margen = 2 * u;
       const celda = (qrPx - margen * 2) / n;
       const qx = 6 * u; const qy = (alto - qrPx) / 2;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(qx, qy, qrPx, qrPx);
       ctx.fillStyle = '#111';
       for (let y = 0; y < n; y += 1) {
         for (let x = 0; x < n; x += 1) {
