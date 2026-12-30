@@ -162,14 +162,14 @@
     <div class="error" id="error-acceso"></div>
   </section>
 
-  <!-- Paso tras registrarse: guardar en Google Wallet (sin bloquear) -->
+  <!-- Paso tras registrarse: guardar en Google Wallet para continuar (obligatorio, salvo iPhone) -->
   <section class="card guarda oculto" id="vista-guarda">
     <img class="abeja" src="/abeja.png" alt="">
-    <h2>Guarda tu tarjeta</h2>
-    <p>Así recibes tus puntos y avisos.</p>
+    <h2>¡Ya casi! Guarda tu tarjeta</h2>
+    <p>Así llevas tus puntos contigo y recibes tus avisos.</p>
     <button class="btn btn-wallet" id="btn-wallet-guarda" type="button" aria-label="Agregar a la Billetera de Google"><img src="/google-wallet-button.svg" alt="Agregar a la Billetera de Google"><span class="cargando">Preparando tu tarjeta…</span></button>
     <div class="error" id="error-guarda"></div>
-    <a class="enlace-chico" href="#" id="link-ahora-no">Ahora no, ver mi tarjeta</a>
+    <button class="btn oculto" id="btn-ya-guarde" type="button">Continuar</button>
   </section>
 
   <!-- Tarjeta del cliente -->
@@ -300,17 +300,31 @@ function esIOS() {
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 let clienteRecienRegistrado = null;
+// Paso obligatorio: sin guardar en Wallet no se continúa (salvo iPhone).
+// Honesto: no se puede verificar al 100% que Google la guardó; el botón
+// «Continuar» aparece solo después de tocar guardar y volver.
+function estadoGuarda() {
+  try { return localStorage.getItem('jaci-wallet-pendiente'); } catch (e) { return null; }
+}
 function mostrarGuarda(c) {
   // iPhone no tiene Google Wallet: directo a su tarjeta.
   if (esIOS()) return pintarTarjeta(c);
   clienteRecienRegistrado = c;
+  if (!estadoGuarda()) {
+    try { localStorage.setItem('jaci-wallet-pendiente', 'esperando'); } catch (e) {}
+  }
+  const btn = $('btn-wallet-guarda');
+  btn.disabled = false;
+  btn.querySelector('img').style.display = 'block';
+  btn.querySelector('.cargando').style.display = 'none';
+  $('btn-ya-guarde').classList.toggle('oculto', estadoGuarda() !== 'toco');
   $('vista-acceso').classList.add('oculto');
   $('vista-tarjeta').classList.add('oculto');
   $('vista-guarda').classList.remove('oculto');
   window.scrollTo(0, 0);
 }
-$('link-ahora-no').onclick = (ev) => {
-  ev.preventDefault();
+$('btn-ya-guarde').onclick = () => {
+  try { localStorage.removeItem('jaci-wallet-pendiente'); } catch (e) {}
   if (clienteRecienRegistrado) pintarTarjeta(clienteRecienRegistrado);
 };
 
@@ -330,6 +344,7 @@ async function cargar() {
   try {
     const me = await api('/api/me');
     if (me.needsPin) mostrarCrearPin();
+    else if (me.customer && estadoGuarda() && !esIOS()) mostrarGuarda(me.customer);
     else if (me.customer) pintarTarjeta(me.customer);
   } catch (e) {
     // Sin conexión: último saldo guardado en este teléfono, con aviso.
@@ -479,7 +494,7 @@ $('form-recuperar').onsubmit = async (ev) => {
   } catch (e) { mostrarError('error-acceso', e.message); }
 };
 
-async function guardarEnWallet(btn, errorId) {
+async function guardarEnWallet(btn, errorId, alIrAGoogle) {
   mostrarError(errorId, '');
   btn.disabled = true;
   btn.querySelector('img').style.display='none'; btn.querySelector('.cargando').style.display='block';
@@ -492,6 +507,7 @@ async function guardarEnWallet(btn, errorId) {
       await new Promise((r) => setTimeout(r, 4000));
       data = await api('/api/me/wallet', { method: 'POST', body: '{}' });
     }
+    if (alIrAGoogle) alIrAGoogle();
     window.location.href = data.saveUrl;
   } catch (e) {
     mostrarError(errorId,
@@ -501,7 +517,10 @@ async function guardarEnWallet(btn, errorId) {
   }
 }
 $('btn-wallet').onclick = () => guardarEnWallet($('btn-wallet'), 'error-wallet');
-$('btn-wallet-guarda').onclick = () => guardarEnWallet($('btn-wallet-guarda'), 'error-guarda');
+$('btn-wallet-guarda').onclick = () => guardarEnWallet($('btn-wallet-guarda'), 'error-guarda', () => {
+  try { localStorage.setItem('jaci-wallet-pendiente', 'toco'); } catch (e) {}
+  $('btn-ya-guarde').classList.remove('oculto');
+});
 
 $('btn-salir').onclick = async () => {
   await api('/api/logout', { method: 'POST', body: '{}' }).catch(() => {});
