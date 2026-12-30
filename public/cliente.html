@@ -62,6 +62,12 @@
   .aviso b{display:block}
   footer{text-align:center;color:var(--gris);font-size:14px;margin-top:26px;line-height:1.6}
   footer a{color:var(--negro);font-weight:700}
+  .guarda{text-align:center;padding:28px 20px}
+  .guarda img.abeja{width:96px;height:auto}
+  .guarda h2{font-size:32px;margin:12px 0 6px}
+  .guarda p{color:var(--gris);font-size:17px;margin:0 0 8px}
+  .guarda .btn-wallet img{max-width:460px}
+  .enlace-chico{display:inline-block;margin-top:18px;color:var(--gris);font-size:14px;font-weight:600}
   .oculto{display:none}
 </style>
 </head>
@@ -156,6 +162,16 @@
     <div class="error" id="error-acceso"></div>
   </section>
 
+  <!-- Paso tras registrarse: guardar en Google Wallet (sin bloquear) -->
+  <section class="card guarda oculto" id="vista-guarda">
+    <img class="abeja" src="/abeja.png" alt="">
+    <h2>Guarda tu tarjeta</h2>
+    <p>Así recibes tus puntos y avisos.</p>
+    <button class="btn btn-wallet" id="btn-wallet-guarda" type="button" aria-label="Agregar a la Billetera de Google"><img src="/google-wallet-button.svg" alt="Agregar a la Billetera de Google"><span class="cargando">Preparando tu tarjeta…</span></button>
+    <div class="error" id="error-guarda"></div>
+    <a class="enlace-chico" href="#" id="link-ahora-no">Ahora no, ver mi tarjeta</a>
+  </section>
+
   <!-- Tarjeta del cliente -->
   <section id="vista-tarjeta" class="oculto">
     <div class="tarjeta">
@@ -233,6 +249,7 @@ function pintarTarjeta(c) {
   $('aviso-sin-conexion').classList.toggle('oculto',
     !(window._jaciDesdeCache || !navigator.onLine));
   $('vista-acceso').classList.add('oculto');
+  $('vista-guarda').classList.add('oculto');
   $('vista-tarjeta').classList.remove('oculto');
   $('t-nombre').textContent = c.name;
   $('t-codigo').textContent = c.code;
@@ -277,6 +294,25 @@ function pintarTarjeta(c) {
     avisos.appendChild(d);
   }
 }
+
+function esIOS() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+let clienteRecienRegistrado = null;
+function mostrarGuarda(c) {
+  // iPhone no tiene Google Wallet: directo a su tarjeta.
+  if (esIOS()) return pintarTarjeta(c);
+  clienteRecienRegistrado = c;
+  $('vista-acceso').classList.add('oculto');
+  $('vista-tarjeta').classList.add('oculto');
+  $('vista-guarda').classList.remove('oculto');
+  window.scrollTo(0, 0);
+}
+$('link-ahora-no').onclick = (ev) => {
+  ev.preventDefault();
+  if (clienteRecienRegistrado) pintarTarjeta(clienteRecienRegistrado);
+};
 
 async function cargar() {
   try {
@@ -344,7 +380,7 @@ $('form-registro').onsubmit = async (ev) => {
         pin: $('reg-pin').value,
       }),
     });
-    pintarTarjeta(data.customer);
+    mostrarGuarda(data.customer);
   } catch (e) { mostrarError('error-acceso', e.message); }
 };
 
@@ -405,7 +441,7 @@ $('form-crear-pin').onsubmit = async (ev) => {
       method: 'POST',
       body: JSON.stringify({ pin: $('nuevo-pin').value, birthday: $('nuevo-cumple').value || null }),
     });
-    pintarTarjeta(data.customer);
+    mostrarGuarda(data.customer);
   } catch (e) { mostrarError('error-acceso', e.message); }
 };
 
@@ -443,9 +479,8 @@ $('form-recuperar').onsubmit = async (ev) => {
   } catch (e) { mostrarError('error-acceso', e.message); }
 };
 
-$('btn-wallet').onclick = async () => {
-  const btn = $('btn-wallet');
-  mostrarError('error-wallet', '');
+async function guardarEnWallet(btn, errorId) {
+  mostrarError(errorId, '');
   btn.disabled = true;
   btn.querySelector('img').style.display='none'; btn.querySelector('.cargando').style.display='block';
   try {
@@ -459,17 +494,20 @@ $('btn-wallet').onclick = async () => {
     }
     window.location.href = data.saveUrl;
   } catch (e) {
-    mostrarError('error-wallet',
+    mostrarError(errorId,
       'No se pudo preparar tu tarjeta de Google Wallet. Tu tarjeta web sigue aquí; inténtalo otra vez en un momento.');
     btn.disabled = false;
     btn.querySelector('img').style.display='block'; btn.querySelector('.cargando').style.display='none';
   }
-};
+}
+$('btn-wallet').onclick = () => guardarEnWallet($('btn-wallet'), 'error-wallet');
+$('btn-wallet-guarda').onclick = () => guardarEnWallet($('btn-wallet-guarda'), 'error-guarda');
 
 $('btn-salir').onclick = async () => {
   await api('/api/logout', { method: 'POST', body: '{}' }).catch(() => {});
   try { localStorage.removeItem('jaci-ultima-tarjeta'); } catch (e) {}
   $('vista-tarjeta').classList.add('oculto');
+  $('vista-guarda').classList.add('oculto');
   $('vista-acceso').classList.remove('oculto');
 };
 
