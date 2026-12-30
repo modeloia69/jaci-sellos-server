@@ -213,6 +213,15 @@ async function addMessage(customerId, header, bodyText) {
   return id;
 }
 
+async function deactivateObject(customerId) {
+  const id = objectIdFor(customerId);
+  const result = await googleRequest(
+    'PATCH', `/loyaltyObject/${encodeURIComponent(id)}`,
+    { state: 'INACTIVE' });
+  if (result.ok || result.status === 404) return id;
+  throw googleError(result, 'desactivar la tarjeta');
+}
+
 function saveUrlFor(objectId) {
   const sa = loadServiceAccount();
   if (!sa) {
@@ -306,7 +315,7 @@ function validateCardInput(input) {
 const { createApp } = require('./lib/app');
 // sharedSecret: el mismo de /wallet/*, para POST /api/cron/birthdays.
 const app = createApp(
-  { upsertObject, addMessage, saveUrlFor },
+  { upsertObject, addMessage, saveUrlFor, deactivateObject },
   { sharedSecret: SHARED_SECRET });
 
 const server = http.createServer(async (req, res) => {
