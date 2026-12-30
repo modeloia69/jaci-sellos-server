@@ -23,6 +23,7 @@
   .btn.negro{background:var(--negro);color:#fff}
   .btn.suave{background:#fff;border:1.5px solid #ccc;font-weight:600}
   .btn.chico{padding:8px 12px;font-size:14px;border-radius:10px}
+  .btn.peligro{background:#fff;border:1.5px solid #c62828;color:#c62828;font-weight:800}
   .btn:disabled{opacity:.55}
   .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .fila>*{flex:1}
@@ -545,6 +546,37 @@ function tarjetaCliente(c, conAcciones) {
     bFisica.onclick = () => abrirTarjetaFisica(c);
     filaFisica.appendChild(bFisica);
     div.appendChild(filaFisica);
+    const filaBorrar = document.createElement('div');
+    filaBorrar.className = 'fila';
+    filaBorrar.style.marginTop = '8px';
+    const bBorrar = document.createElement('button');
+    bBorrar.className = 'btn peligro';
+    bBorrar.textContent = 'Borrar usuario';
+    bBorrar.onclick = async () => {
+      const escrito = prompt('Vas a borrar a ' + c.name + ' para siempre: ' +
+        'se borran sus puntos, historial y avisos, y no se puede deshacer.\n\n' +
+        'Escribe su nombre exacto para confirmar:');
+      if (escrito === null) return;
+      if (escrito.trim().replace(/\s+/g, ' ').toLowerCase() !==
+          c.name.trim().replace(/\s+/g, ' ').toLowerCase()) {
+        errorPanel('El nombre no coincide. No se borró nada.');
+        return;
+      }
+      if (!confirm('¿Seguro? Se borra a ' + c.name + ' con sus ' +
+          c.points.toLocaleString('es-MX') + ' puntos e historial. ' +
+          'No se puede deshacer.')) return;
+      try {
+        await api('/api/panel/customers/' + c.id, {
+          method: 'DELETE',
+          body: JSON.stringify({ confirmName: escrito.trim() }),
+        });
+        okPanel('Usuario borrado: ' + c.name + '.');
+        buscar();
+        cargarClientes();
+      } catch (e) { errorPanel(e.message); }
+    };
+    filaBorrar.appendChild(bBorrar);
+    div.appendChild(filaBorrar);
   }
   return div;
 }
@@ -1051,23 +1083,7 @@ async function cargarClientes() {
     const cont = $('lista-clientes');
     cont.innerHTML = d.customers.length ? '' :
       '<p class="meta">Todavía no hay clientes registrados.</p>';
-    for (const c of d.customers) {
-      const div = tarjetaCliente(c, true);
-      if (c.isDemo) {
-        const b = document.createElement('button');
-        b.className = 'btn suave chico';
-        b.textContent = 'Borrar cliente de prueba';
-        b.onclick = async () => {
-          try {
-            await api('/api/panel/customers/' + c.id, { method: 'DELETE' });
-            okPanel('Cliente de prueba borrado.');
-            cargarClientes();
-          } catch (e) { errorPanel(e.message); }
-        };
-        div.appendChild(b);
-      }
-      cont.appendChild(div);
-    }
+    for (const c of d.customers) cont.appendChild(tarjetaCliente(c, true));
   } catch (e) { errorPanel(e.message); }
 }
 $('btn-demo').onclick = async () => {
