@@ -93,6 +93,7 @@ async function getAccessToken() {
       grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
       assertion,
     }),
+    signal: AbortSignal.timeout(15000),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.access_token) {
@@ -117,6 +118,7 @@ async function googleRequest(method, resourcePath, body) {
       'Content-Type': 'application/json',
     },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
   });
   const data = await res.json().catch(() => ({}));
   return { status: res.status, ok: res.ok, data };
@@ -319,6 +321,14 @@ const app = createApp(
   { sharedSecret: SHARED_SECRET });
 
 const server = http.createServer(async (req, res) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'same-origin');
+  if (req.headers['x-forwarded-proto'] === 'https' ||
+      process.env.RENDER === 'true') {
+    res.setHeader('Strict-Transport-Security',
+      'max-age=31536000; includeSubDomains');
+  }
   const url = new URL(req.url, 'http://localhost');
   try {
     if (req.method === 'GET' && url.pathname === '/health') {
